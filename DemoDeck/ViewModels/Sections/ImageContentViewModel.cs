@@ -21,6 +21,7 @@ namespace DemoDeck.ViewModels.Sections
             {
                 Set(value);
                 Source = ImageHelper.Load(_deckFileService.GetFullPath(value));
+                OnPropertyChanged(nameof(HasFailed));
             }
         }
 
@@ -29,6 +30,8 @@ namespace DemoDeck.ViewModels.Sections
             get => Get<ImageSource?>(null);
             private set => Set(value);
         }
+
+        public bool HasFailed => File.Length > 0 && Source == null;
 
         public bool Fill
         {

@@ -163,6 +163,11 @@ namespace DemoDeck.Resources
             get { return ResourceManager.GetString("HomeScreenTitle", resourceCulture); }
         }
 
+        public static string ImageFailed
+        {
+            get { return ResourceManager.GetString("ImageFailed", resourceCulture); }
+        }
+
         public static string ImageFilter
         {
             get { return ResourceManager.GetString("ImageFilter", resourceCulture); }

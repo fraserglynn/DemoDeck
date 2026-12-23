@@ -15,7 +15,7 @@
     <Button Command="{Binding GoHome}" AutomationProperties.Name="{x:Static resources:Strings.Home}">
         <Button.Template>
             <ControlTemplate TargetType="Button">
-                <Border CornerRadius="36" Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="2">
+                <Border CornerRadius="36" Background="{DynamicResource AccentBrush}">
                     <TextBlock Text="&#xE80F;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
             </ControlTemplate>

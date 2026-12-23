@@ -87,6 +87,9 @@
   <data name="HomeScreenTitle" xml:space="preserve">
     <value>Home</value>
   </data>
+  <data name="ImageFailed" xml:space="preserve">
+    <value>This picture can't be shown. The file may be missing or damaged.</value>
+  </data>
   <data name="ImageFilter" xml:space="preserve">
     <value>Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif</value>
   </data>

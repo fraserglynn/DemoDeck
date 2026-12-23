@@ -65,6 +65,26 @@ namespace DemoDeck.Tests.ViewModels.Sections
         }
 
         [Fact]
+        public void Image_FailsOnlyWhenAChosenFileCannotBeShown()
+        {
+            ImageContentViewModel image = Create<ImageContentViewModel>(SectionType.Image);
+            Assert.False(image.HasFailed);
+
+            image.File = "media/missing.png";
+            Assert.True(image.HasFailed);
+
+            _deck.Dialogs.FileToPick = CreateFile("damaged.png", "not an image");
+            image.ChooseFile.Execute(null);
+            Assert.True(image.HasFailed);
+
+            string picture = CreateFile("photo.png", "");
+            File.WriteAllBytes(picture, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
+            _deck.Dialogs.FileToPick = picture;
+            image.ChooseFile.Execute(null);
+            Assert.False(image.HasFailed);
+        }
+
+        [Fact]
         public void ImportingMarkdown_ReplacesTheText()
         {
             _deck.Dialogs.FileToPick = CreateFile("about.md", "# About us");
