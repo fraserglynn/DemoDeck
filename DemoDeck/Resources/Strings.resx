@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AddScreen" xml:space="preserve">
+    <value>Add a screen</value>
+  </data>
+  <data name="AllowedSites" xml:space="preserve">
+    <value>Allowed sites, one per line</value>
+  </data>
+  <data name="AllowedSitesHint" xml:space="preserve">
+    <value>Leave empty to allow any site. The web address above is always allowed.</value>
+  </data>
+  <data name="AppName" xml:space="preserve">
+    <value>DemoDeck</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="AutoPlay" xml:space="preserve">
+    <value>Play automatically</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ChooseImage" xml:space="preserve">
+    <value>Choose an image</value>
+  </data>
+  <data name="ChooseVideo" xml:space="preserve">
+    <value>Choose a video</value>
+  </data>
+  <data name="ColourAccent" xml:space="preserve">
+    <value>Accent</value>
+  </data>
+  <data name="ColourAccentText" xml:space="preserve">
+    <value>Text on accent</value>
+  </data>
+  <data name="ColourBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="ColourSection" xml:space="preserve">
+    <value>Section background</value>
+  </data>
+  <data name="ColourText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="DeleteScreen" xml:space="preserve">
+    <value>Delete "{0}"? Sections that go to it when tapped will stop working.</value>
+  </data>
+  <data name="DiscardChanges" xml:space="preserve">
+    <value>Discard your unsaved changes?</value>
+  </data>
+  <data name="EditScreen" xml:space="preserve">
+    <value>Save and edit</value>
+  </data>
+  <data name="FileOutsideDeck" xml:space="preserve">
+    <value>{0} is outside the deck folder.</value>
+  </data>
+  <data name="FillSection" xml:space="preserve">
+    <value>Fill the section, cropping the edges</value>
+  </data>
+  <data name="Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="HomeButtonPosition" xml:space="preserve">
+    <value>Home button</value>
+  </data>
+  <data name="HomeLabel" xml:space="preserve">
+    <value>Home screen</value>
+  </data>
+  <data name="HomeScreenTitle" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="ImageFilter" xml:space="preserve">
+    <value>Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif</value>
+  </data>
+  <data name="ImportMarkdown" xml:space="preserve">
+    <value>Import a file</value>
+  </data>
+  <data name="InsertImage" xml:space="preserve">
+    <value>Insert an image</value>
+  </data>
+  <data name="InvalidColour" xml:space="preserve">
+    <value>Enter each colour as a hex value, such as #2563EB.</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The deck couldn't be opened, so nothing has been changed.
+
+{0}</value>
+  </data>
+  <data name="Loop" xml:space="preserve">
+    <value>Repeat</value>
+  </data>
+  <data name="MakeHome" xml:space="preserve">
+    <value>Make home</value>
+  </data>
+  <data name="MarkdownFilter" xml:space="preserve">
+    <value>Markdown files|*.md;*.markdown;*.txt</value>
+  </data>
+  <data name="MarkdownText" xml:space="preserve">
+    <value>Markdown text</value>
+  </data>
+  <data name="Muted" xml:space="preserve">
+    <value>Mute</value>
+  </data>
+  <data name="NewScreenTitle" xml:space="preserve">
+    <value>New screen</value>
+  </data>
+  <data name="PositionBottomLeft" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="PositionBottomRight" xml:space="preserve">
+    <value>Bottom right</value>
+  </data>
+  <data name="PositionTopLeft" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="PositionTopRight" xml:space="preserve">
+    <value>Top right</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Button</value>
+  </data>
+  <data name="PreviewText" xml:space="preserve">
+    <value>This is how text looks on a section.</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="RemoveSection" xml:space="preserve">
+    <value>Remove this section</value>
+  </data>
+  <data name="ResetTheme" xml:space="preserve">
+    <value>Reset appearance</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="SaveFailed" xml:space="preserve">
+    <value>Your changes couldn't be saved.
+
+{0}</value>
+  </data>
+  <data name="ScreenTitle" xml:space="preserve">
+    <value>Screen title</value>
+  </data>
+  <data name="Screens" xml:space="preserve">
+    <value>Screens</value>
+  </data>
+  <data name="SectionContent" xml:space="preserve">
+    <value>This section shows</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SplitLeftRight" xml:space="preserve">
+    <value>Split left and right</value>
+  </data>
+  <data name="SplitTopBottom" xml:space="preserve">
+    <value>Split top and bottom</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="TypeEmpty" xml:space="preserve">
+    <value>Nothing, or just a label</value>
+  </data>
+  <data name="TypeImage" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="TypeMarkdown" xml:space="preserve">
+    <value>Markdown</value>
+  </data>
+  <data name="TypeVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="TypeWeb" xml:space="preserve">
+    <value>Web page</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="VideoFailed" xml:space="preserve">
+    <value>This video can't be played. MP4 files with H.264 video work best.</value>
+  </data>
+  <data name="VideoFilter" xml:space="preserve">
+    <value>Videos|*.mp4;*.m4v;*.mov;*.wmv;*.avi</value>
+  </data>
+  <data name="VideoHint" xml:space="preserve">
+    <value>Tapping the video plays or pauses it, unless it goes to another screen.</value>
+  </data>
+  <data name="WebAddress" xml:space="preserve">
+    <value>Web address</value>
+  </data>
+  <data name="WebFailed" xml:space="preserve">
+    <value>This web page can't be shown.
+
+{0}</value>
+  </data>
+  <data name="WebMissingAddress" xml:space="preserve">
+    <value>Enter a web address in the panel on the right.</value>
+  </data>
+  <data name="WebRuntimeMissing" xml:space="preserve">
+    <value>This web page can't be shown because the Microsoft Edge WebView2 Runtime isn't installed.</value>
+  </data>
+  <data name="WelcomeMarkdown" xml:space="preserve">
+    <value># Welcome to DemoDeck
+
+Build your own screens from Markdown, web pages, images and videos. Anything except a web page can go to another screen when tapped.
+
+- **Ctrl+Shift+E** edits this screen and adds new ones
+- **Ctrl+Shift+S** opens settings, where you can manage screens and change the colours and font
+- **Ctrl+Shift+Q** exits
+</value>
+  </data>
+  <data name="EditingScreen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="NewScreen" xml:space="preserve">
+    <value>New screen</value>
+  </data>
+  <data name="NewLinkedScreen" xml:space="preserve">
+    <value>New screen to go to</value>
+  </data>
+  <data name="SaveBeforeLeaving" xml:space="preserve">
+    <value>Save your changes to this screen first?
+
+Choose No to discard them, or Cancel to stay here.</value>
+  </data>
+  <data name="SaveToOpenNewScreen" xml:space="preserve">
+    <value>This screen is new, so your changes need saving before you can open it. Save them now?</value>
+  </data>
+  <data name="SectionLabel" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="TapTarget" xml:space="preserve">
+    <value>When tapped, go to</value>
+  </data>
+  <data name="ClearTapTarget" xml:space="preserve">
+    <value>Do nothing when tapped</value>
+  </data>
+  <data name="SectionColour" xml:space="preserve">
+    <value>Colour, such as #2563EB</value>
+  </data>
+  <data name="SectionColourHint" xml:space="preserve">
+    <value>Leave empty to use the accent colour if this goes to another screen, or the section background if not.</value>
+  </data>
+  <data name="WebTapHint" xml:space="preserve">
+    <value>Web pages handle their own taps, so they can't go to another screen.</value>
+  </data>
+</root>

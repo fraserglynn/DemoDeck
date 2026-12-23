@@ -1,0 +1,31 @@
+<Window x:Class="DemoDeck.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resources="clr-namespace:DemoDeck.Resources"
+        WindowStyle="None"
+        WindowState="Maximized"
+        ResizeMode="NoResize"
+        Background="{DynamicResource BackgroundBrush}"
+        Title="{x:Static resources:Strings.AppName}">
+
+    <Grid>
+
+        <ItemsControl ItemsSource="{Binding OpenScreens}" Focusable="False" Visibility="{Binding IsPresenting, Converter={StaticResource BooleanToVisibility}}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ContentControl Content="{Binding Root}" Focusable="False" Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibility}}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <ContentControl Content="{Binding Editor}" Focusable="False" />
+        <ContentControl Content="{Binding Settings}" Focusable="False" />
+
+    </Grid>
+
+</Window>

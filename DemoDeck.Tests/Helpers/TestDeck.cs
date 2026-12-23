@@ -1,0 +1,53 @@
+using DemoDeck.Models;
+using DemoDeck.Services;
+using DemoDeck.Stores;
+using DemoDeck.Tests.Services;
+using DemoDeck.ViewModels;
+using System.IO;
+
+namespace DemoDeck.Tests.Helpers
+{
+    public class TestDeck : IDisposable
+    {
+        public string Folder { get; } = Path.Combine(Path.GetTempPath(), "DemoDeck.Tests", Guid.NewGuid().ToString("N"));
+        public DeckStore Store { get; } = new DeckStore();
+        public DeckFileService Files { get; }
+        public TestDialogService Dialogs { get; } = new TestDialogService();
+        public TestKioskService Kiosk { get; } = new TestKioskService();
+        public TestThemeService Theme { get; } = new TestThemeService();
+        public NavigationService Navigation { get; }
+        public SectionViewModelFactory SectionFactory { get; }
+
+        public TestDeck()
+        {
+            Files = new DeckFileService(Folder);
+            Navigation = new NavigationService(Store);
+            SectionFactory = new SectionViewModelFactory(Files, Dialogs, new MarkdownRenderer(Files), Navigation, new WebEnvironmentService());
+
+            Store.Deck.Screens.Add(new Screen { Id = "home", Title = "Home" });
+            Store.Deck.Screens.Add(new Screen { Id = "product", Title = "Product", Root = new WebSection { Url = "example.com" } });
+            Store.Deck.HomeScreenId = "home";
+        }
+
+        public ScreenEditorViewModel CreateEditor(string screenId)
+        {
+            Screen screen = Store.Deck.Screens.First(s => s.Id == screenId);
+            return new ScreenEditorViewModel(screen, Store, Files, Dialogs, SectionFactory);
+        }
+
+        public MainViewModel CreateMain()
+        {
+            MainViewModel main = new MainViewModel(Store, Files, Dialogs, Kiosk, Navigation, SectionFactory, Theme);
+            main.Start();
+            return main;
+        }
+
+        public void Dispose()
+        {
+            if (Directory.Exists(Folder))
+            {
+                Directory.Delete(Folder, true);
+            }
+        }
+    }
+}

@@ -1,0 +1,59 @@
+using DemoDeck.Helpers;
+using DemoDeck.Models;
+using DemoDeck.Resources;
+using DemoDeck.Services;
+using System.Windows.Input;
+using System.Windows.Media;
+
+namespace DemoDeck.ViewModels.Sections
+{
+    public class ImageContentViewModel : SectionContentViewModel
+    {
+        private readonly IDeckFileService _deckFileService;
+        private readonly IDialogService _dialogService;
+
+        public override SectionType Type => SectionType.Image;
+
+        public string File
+        {
+            get => Get(string.Empty);
+            set
+            {
+                Set(value);
+                Source = ImageHelper.Load(_deckFileService.GetFullPath(value));
+            }
+        }
+
+        public ImageSource? Source
+        {
+            get => Get<ImageSource?>(null);
+            private set => Set(value);
+        }
+
+        public bool Fill
+        {
+            get => Get(false);
+            set => Set(value);
+        }
+
+        public ICommand ChooseFile => new RelayCommand(PickFile);
+
+        public ImageContentViewModel(ImageSection section, IDeckFileService deckFileService, IDialogService dialogService)
+        {
+            _deckFileService = deckFileService;
+            _dialogService = dialogService;
+            File = section.File;
+            Fill = section.Fill;
+        }
+
+        public override Section ToModel()
+        {
+            return new ImageSection { File = File, Fill = Fill };
+        }
+
+        private void PickFile()
+        {
+            File = MediaPickerHelper.Pick(Strings.ImageFilter, _dialogService, _deckFileService) ?? File;
+        }
+    }
+}

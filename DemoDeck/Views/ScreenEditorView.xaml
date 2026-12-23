@@ -1,0 +1,107 @@
+<UserControl x:Class="DemoDeck.Views.ScreenEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:resources="clr-namespace:DemoDeck.Resources"
+             xmlns:sectionViewModels="clr-namespace:DemoDeck.ViewModels.Sections">
+
+    <Grid Background="{StaticResource EditorBackground}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="380" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.ColumnSpan="2" Background="{StaticResource EditorToolbar}" Padding="12">
+            <DockPanel LastChildFill="False">
+                <TextBlock Text="{x:Static resources:Strings.EditingScreen}" Foreground="White" FontSize="16" VerticalAlignment="Center" Margin="0 0 12 0" />
+                <ComboBox ItemsSource="{Binding Screens}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding SelectedScreenId}" AutomationProperties.Name="{x:Static resources:Strings.EditingScreen}" Width="260" />
+                <Button Content="{x:Static resources:Strings.NewScreen}" Command="{Binding AddScreen}" Margin="8 0 0 0" />
+                <TextBlock Text="{x:Static resources:Strings.ScreenTitle}" Foreground="White" FontSize="16" VerticalAlignment="Center" Margin="32 0 12 0" />
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" Width="260" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Save}" Command="{Binding Save}" Style="{StaticResource PrimaryButton}" Margin="8 0 0 0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Cancel}" Command="{Binding Cancel}" Margin="24 0 0 0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Redo}" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}" Margin="8 0 0 0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Undo}" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Row="1" Content="{Binding Root}" Focusable="False" Margin="12" />
+
+        <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource EditorPanel}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False">
+                <StackPanel Margin="20 4 20 20">
+                    <TextBlock Text="{x:Static resources:Strings.SectionContent}" Style="{StaticResource FieldLabel}" />
+                    <ComboBox ItemsSource="{Binding SectionTypes}" DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding SelectedType}" AutomationProperties.Name="{x:Static resources:Strings.SectionContent}" />
+                    <ContentControl Content="{Binding SelectedSection.Content}" Focusable="False">
+                        <ContentControl.Resources>
+
+                            <DataTemplate DataType="{x:Type sectionViewModels:EmptyContentViewModel}">
+                                <Grid />
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type sectionViewModels:MarkdownContentViewModel}">
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static resources:Strings.MarkdownText}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.MarkdownText}" AcceptsReturn="True" TextWrapping="Wrap" Height="420" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" />
+                                    <Button Content="{x:Static resources:Strings.InsertImage}" Command="{Binding InsertImage}" Margin="0 12 0 0" />
+                                    <Button Content="{x:Static resources:Strings.ImportMarkdown}" Command="{Binding ImportText}" Margin="0 8 0 0" />
+                                </StackPanel>
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type sectionViewModels:WebContentViewModel}">
+                                <StackPanel>
+                                    <TextBlock Text="{x:Static resources:Strings.WebAddress}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding Url}" AutomationProperties.Name="{x:Static resources:Strings.WebAddress}" KeyDown="WebAddress_KeyDown" />
+                                    <TextBlock Text="{x:Static resources:Strings.AllowedSites}" Style="{StaticResource FieldLabel}" />
+                                    <TextBox Text="{Binding AllowedSites, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.AllowedSites}" AcceptsReturn="True" Height="120" VerticalScrollBarVisibility="Auto" />
+                                    <TextBlock Text="{x:Static resources:Strings.AllowedSitesHint}" Style="{StaticResource FieldHint}" />
+                                    <TextBlock Text="{x:Static resources:Strings.WebTapHint}" Style="{StaticResource FieldHint}" Margin="0 18 0 0" />
+                                </StackPanel>
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type sectionViewModels:ImageContentViewModel}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding File}" Style="{StaticResource FieldLabel}" />
+                                    <Button Content="{x:Static resources:Strings.ChooseImage}" Command="{Binding ChooseFile}" />
+                                    <CheckBox Content="{x:Static resources:Strings.FillSection}" IsChecked="{Binding Fill}" />
+                                </StackPanel>
+                            </DataTemplate>
+
+                            <DataTemplate DataType="{x:Type sectionViewModels:VideoContentViewModel}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding File}" Style="{StaticResource FieldLabel}" />
+                                    <Button Content="{x:Static resources:Strings.ChooseVideo}" Command="{Binding ChooseFile}" />
+                                    <CheckBox Content="{x:Static resources:Strings.AutoPlay}" IsChecked="{Binding AutoPlay}" />
+                                    <CheckBox Content="{x:Static resources:Strings.Loop}" IsChecked="{Binding Loop}" />
+                                    <CheckBox Content="{x:Static resources:Strings.Muted}" IsChecked="{Binding Muted}" />
+                                    <TextBlock Text="{x:Static resources:Strings.VideoHint}" Style="{StaticResource FieldHint}" />
+                                </StackPanel>
+                            </DataTemplate>
+
+                        </ContentControl.Resources>
+                    </ContentControl>
+
+                    <StackPanel DataContext="{Binding SelectedSection}" Visibility="{Binding CanBeTile, Converter={StaticResource BooleanToVisibility}}">
+                        <TextBlock Text="{x:Static resources:Strings.SectionLabel}" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.SectionLabel}" />
+
+                        <TextBlock Text="{x:Static resources:Strings.TapTarget}" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding DataContext.Screens, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding TapScreenId}" AutomationProperties.Name="{x:Static resources:Strings.TapTarget}" />
+                        <Button Content="{x:Static resources:Strings.NewLinkedScreen}" Command="{Binding DataContext.AddLinkedScreen, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0 8 0 0" />
+                        <Button Content="{x:Static resources:Strings.ClearTapTarget}" Command="{Binding ClearTap}" IsEnabled="{Binding IsTile}" Margin="0 8 0 0" />
+
+                        <StackPanel Visibility="{Binding CanHaveColour, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock Text="{x:Static resources:Strings.SectionColour}" Style="{StaticResource FieldLabel}" />
+                            <TextBox Text="{Binding Colour, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.SectionColour}" />
+                            <TextBlock Text="{x:Static resources:Strings.SectionColourHint}" Style="{StaticResource FieldHint}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+
+</UserControl>

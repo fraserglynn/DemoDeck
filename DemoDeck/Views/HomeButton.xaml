@@ -1,0 +1,25 @@
+<Window x:Class="DemoDeck.Views.HomeButton"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:resources="clr-namespace:DemoDeck.Resources"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        Width="72"
+        Height="72"
+        Title="{x:Static resources:Strings.Home}">
+
+    <Button Command="{Binding GoHome}" AutomationProperties.Name="{x:Static resources:Strings.Home}">
+        <Button.Template>
+            <ControlTemplate TargetType="Button">
+                <Border CornerRadius="36" Background="{DynamicResource AccentBrush}" BorderBrush="{DynamicResource AccentTextBrush}" BorderThickness="2">
+                    <TextBlock Text="&#xE80F;" FontFamily="{StaticResource IconFont}" FontSize="30" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Button.Template>
+    </Button>
+
+</Window>

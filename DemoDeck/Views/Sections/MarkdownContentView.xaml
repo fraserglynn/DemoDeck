@@ -1,0 +1,14 @@
+<UserControl x:Class="DemoDeck.Views.Sections.MarkdownContentView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:resources="clr-namespace:DemoDeck.Resources">
+
+    <FlowDocumentScrollViewer Document="{Binding Document, Mode=OneWay}" IsSelectionEnabled="False" Focusable="False" ContextMenu="{x:Null}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <FlowDocumentScrollViewer.Template>
+            <ControlTemplate TargetType="FlowDocumentScrollViewer">
+                <ScrollViewer x:Name="PART_ContentHost" CanContentScroll="True" PanningMode="VerticalOnly" Focusable="False" />
+            </ControlTemplate>
+        </FlowDocumentScrollViewer.Template>
+    </FlowDocumentScrollViewer>
+
+</UserControl>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DemoDeck.Tests/DemoDeck.Tests.csproj" />
+  <Project Path="DemoDeck/DemoDeck.csproj" />
+</Solution>
