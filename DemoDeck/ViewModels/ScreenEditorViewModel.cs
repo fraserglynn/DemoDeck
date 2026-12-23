@@ -23,6 +23,7 @@ namespace DemoDeck.ViewModels
         public string ScreenId { get; }
         public bool IsSaved { get; private set; }
         public Screen? NextScreen { get; private set; }
+        public List<UnsavedScreen> NewScreens { get; }
         public bool IsSettingsRequested { get; private set; }
         public List<Option<SectionType>> SectionTypes { get; } = CreateSectionTypes();
         public List<ScreenOptionViewModel> Screens { get; } = new List<ScreenOptionViewModel>();
@@ -91,32 +92,31 @@ namespace DemoDeck.ViewModels
         public bool CanRedo => _history.CanRedo;
 
         public ICommand AddScreen => new RelayCommand(OpenNewScreen);
+        public ICommand ResetLayout => new RelayCommand(ResetSizes);
         public ICommand OpenSettings => new RelayCommand(LeaveForSettings);
         public ICommand Undo => new RelayCommand(UndoChange);
         public ICommand Redo => new RelayCommand(RedoChange);
         public ICommand Save => new RelayCommand(SaveScreen);
         public ICommand Cancel => new RelayCommand(CancelChanges);
 
-        public ScreenEditorViewModel(Screen screen, DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, ISectionViewModelFactory sectionFactory)
+        public ScreenEditorViewModel(Screen screen, List<UnsavedScreen> newScreens, DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, ISectionViewModelFactory sectionFactory)
         {
             _deckStore = deckStore;
             _deckFileService = deckFileService;
             _dialogService = dialogService;
             _sectionFactory = sectionFactory;
+            NewScreens = newScreens;
 
             ScreenId = screen.Id;
-            foreach (Screen existing in deckStore.Deck.Screens)
+            foreach (Screen existing in deckStore.Deck.Screens.Concat(newScreens.Select(s => s.Screen)))
             {
                 Screens.Add(new ScreenOptionViewModel(existing.Id, existing.Title));
-            }
-            if (Screens.Any(s => s.Id == screen.Id) == false)
-            {
-                Screens.Add(new ScreenOptionViewModel(screen.Id, screen.Title));
             }
 
             _isRecordingPaused = true;
             Title = screen.Title;
-            _root = _sectionFactory.Create(screen.Root, this);
+            UnsavedScreen? newScreen = GetNewScreen(screen.Id);
+            _root = newScreen == null ? _sectionFactory.Create(screen.Root, this) : _sectionFactory.Create(screen.Root, this, newScreen.Markdown);
             _isRecordingPaused = false;
 
             _history = new EditHistory(CreateState());
@@ -173,42 +173,85 @@ namespace DemoDeck.ViewModels
 
         public bool CanDiscard()
         {
+            if (NewScreens.Count > 0)
+            {
+                return _dialogService.Confirm(Strings.DiscardNewScreens);
+            }
             return IsChanged == false || _dialogService.Confirm(Strings.DiscardChanges);
+        }
+
+        private void ResetSizes()
+        {
+            if (Root is SplitSectionViewModel split)
+            {
+                split.ResetLayout();
+                RecordChange();
+            }
         }
 
         private void SwitchTo(string screenId)
         {
-            if (SaveOrDiscard())
+            if (CanLeaveScreen())
             {
-                Close(_deckStore.Deck.Screens.First(s => s.Id == screenId));
+                Close(GetNewScreen(screenId)?.Screen ?? _deckStore.Deck.Screens.First(s => s.Id == screenId));
             }
         }
 
         private void OpenNewScreen()
         {
-            if (SaveOrDiscard())
+            if (CanLeaveScreen())
             {
-                Close(new Screen { Id = IdHelper.Create(), Title = Strings.NewScreenTitle });
+                Screen screen = new Screen { Id = IdHelper.Create(), Title = Strings.NewScreenTitle };
+                NewScreens.Add(new UnsavedScreen { Screen = screen });
+                Close(screen);
             }
         }
 
         private void LeaveForSettings()
         {
-            if (SaveOrDiscard())
+            bool hasNewScreens = NewScreens.Count > 0;
+            if ((IsChanged == false && hasNewScreens == false) || SaveOrDiscard(hasNewScreens ? Strings.SaveNewScreensBeforeLeaving : Strings.SaveBeforeLeaving))
             {
                 IsSettingsRequested = true;
                 Close(null);
             }
         }
 
-        private bool SaveOrDiscard()
+        // New screens are kept until something is saved, so that other screens can go to them straight away.
+        private bool CanLeaveScreen()
         {
-            if (IsChanged == false)
+            if (GetNewScreen(ScreenId) != null)
             {
+                KeepNewScreen();
                 return true;
             }
+            return IsChanged == false || SaveOrDiscard(Strings.SaveBeforeLeaving);
+        }
 
-            bool? shouldSave = _dialogService.AskToSave(Strings.SaveBeforeLeaving);
+        private UnsavedScreen? GetNewScreen(string screenId)
+        {
+            return NewScreens.FirstOrDefault(s => s.Screen.Id == screenId);
+        }
+
+        private void KeepNewScreen()
+        {
+            UnsavedScreen? newScreen = GetNewScreen(ScreenId);
+            if (newScreen != null)
+            {
+                newScreen.Screen = CreateScreen();
+                newScreen.Markdown = GetMarkdown();
+            }
+        }
+
+        private Screen CreateScreen()
+        {
+            string title = Title.Trim();
+            return new Screen { Id = ScreenId, Title = title.Length > 0 ? title : Strings.NewScreenTitle, Root = Root.ToModel() };
+        }
+
+        private bool SaveOrDiscard(string message)
+        {
+            bool? shouldSave = _dialogService.AskToSave(message);
             if (shouldSave == true)
             {
                 return SaveDeck();
@@ -301,18 +344,17 @@ namespace DemoDeck.ViewModels
         private bool SaveDeck()
         {
             Deck deck = JsonHelper.Clone(_deckStore.Deck);
-            Screen? screen = deck.Screens.FirstOrDefault(s => s.Id == ScreenId);
-            if (screen == null)
+            int index = deck.Screens.FindIndex(s => s.Id == ScreenId);
+            if (index >= 0)
             {
-                screen = new Screen { Id = ScreenId };
-                deck.Screens.Add(screen);
+                deck.Screens[index] = CreateScreen();
             }
-            screen.Title = Title.Trim().Length > 0 ? Title.Trim() : Strings.NewScreenTitle;
-            screen.Root = Root.ToModel();
+            KeepNewScreen();
+            deck.Screens.AddRange(NewScreens.Select(s => s.Screen));
 
             try
             {
-                foreach (KeyValuePair<string, string> markdown in GetMarkdown())
+                foreach (KeyValuePair<string, string> markdown in GetMarkdown().Concat(NewScreens.SelectMany(s => s.Markdown)))
                 {
                     _deckFileService.WriteMarkdown(markdown.Key, markdown.Value);
                 }
@@ -325,6 +367,7 @@ namespace DemoDeck.ViewModels
             }
 
             _deckStore.Deck = deck;
+            NewScreens.Clear();
             IsSaved = true;
             return true;
         }

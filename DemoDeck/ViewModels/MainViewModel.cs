@@ -95,7 +95,7 @@ namespace DemoDeck.ViewModels
             }
             else if (Settings == null)
             {
-                OpenEditor(GetScreen(_navigationService.CurrentScreenId));
+                OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<UnsavedScreen>());
             }
         }
 
@@ -111,9 +111,9 @@ namespace DemoDeck.ViewModels
             return _deckStore.Deck.Screens.First(s => s.Id == screenId);
         }
 
-        private void OpenEditor(Screen screen)
+        private void OpenEditor(Screen screen, List<UnsavedScreen> newScreens)
         {
-            ScreenEditorViewModel editor = new ScreenEditorViewModel(screen, _deckStore, _deckFileService, _dialogService, _sectionFactory);
+            ScreenEditorViewModel editor = new ScreenEditorViewModel(screen, newScreens, _deckStore, _deckFileService, _dialogService, _sectionFactory);
             editor.Closed += Editor_Closed;
             Editor = editor;
         }
@@ -131,7 +131,7 @@ namespace DemoDeck.ViewModels
             if (editor?.NextScreen != null)
             {
                 _navigationService.GoTo(editor.NextScreen.Id);
-                OpenEditor(editor.NextScreen);
+                OpenEditor(editor.NextScreen, editor.NewScreens);
             }
             else if (editor?.IsSettingsRequested == true)
             {
@@ -156,7 +156,7 @@ namespace DemoDeck.ViewModels
             {
                 _navigationService.GoTo(screenToEdit);
             }
-            OpenEditor(GetScreen(_navigationService.CurrentScreenId));
+            OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<UnsavedScreen>());
         }
 
         private void NavigationService_CurrentScreenChanged(object? sender, EventArgs e)

@@ -17,15 +17,16 @@
         <Border Grid.ColumnSpan="2" Background="{StaticResource EditorToolbar}" Padding="12">
             <DockPanel LastChildFill="False">
                 <TextBlock Text="{x:Static resources:Strings.EditingScreen}" Foreground="White" FontSize="16" VerticalAlignment="Center" Margin="0 0 12 0" />
-                <ComboBox ItemsSource="{Binding Screens}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding SelectedScreenId}" AutomationProperties.Name="{x:Static resources:Strings.EditingScreen}" Width="260" />
+                <ComboBox ItemsSource="{Binding Screens}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding SelectedScreenId}" AutomationProperties.Name="{x:Static resources:Strings.EditingScreen}" Width="200" />
                 <Button Content="{x:Static resources:Strings.NewScreen}" Command="{Binding AddScreen}" Margin="8 0 0 0" />
                 <TextBlock Text="{x:Static resources:Strings.ScreenTitle}" Foreground="White" FontSize="16" VerticalAlignment="Center" Margin="32 0 12 0" />
-                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" Width="260" />
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" Width="200" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Save}" Command="{Binding Save}" Style="{StaticResource PrimaryButton}" Margin="8 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Cancel}" Command="{Binding Cancel}" Margin="24 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Redo}" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}" Margin="8 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Undo}" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
-                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Settings}" Command="{Binding OpenSettings}" Margin="0 0 24 0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.ResetLayout}" Command="{Binding ResetLayout}" ToolTip="{x:Static resources:Strings.ResetLayoutHint}" Margin="0 0 8 0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Settings}" Command="{Binding OpenSettings}" Margin="0 0 8 0" />
             </DockPanel>
         </Border>
 

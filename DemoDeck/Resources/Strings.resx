@@ -272,4 +272,18 @@ Choose No to discard them, or Cancel to stay here.</value>
   <data name="SectionCorners" xml:space="preserve">
     <value>Section corner rounding</value>
   </data>
+  <data name="ResetLayout" xml:space="preserve">
+    <value>Reset layout</value>
+  </data>
+  <data name="ResetLayoutHint" xml:space="preserve">
+    <value>Shares the space evenly between the sections in each row and column.</value>
+  </data>
+  <data name="DiscardNewScreens" xml:space="preserve">
+    <value>Discard your unsaved changes, including any new screens?</value>
+  </data>
+  <data name="SaveNewScreensBeforeLeaving" xml:space="preserve">
+    <value>Save your changes and new screens first?
+
+Choose No to discard them, or Cancel to stay here.</value>
+  </data>
 </root>

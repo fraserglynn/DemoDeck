@@ -57,6 +57,47 @@ namespace DemoDeck.Tests.ViewModels
         }
 
         [Fact]
+        public void ResetLayout_SharesSpaceEvenlyAndCanBeUndone()
+        {
+            ScreenEditorViewModel editor = _deck.CreateEditor("product");
+            ContentSectionViewModel web = GetSelected(editor);
+            web.SplitLeftRight.Execute(null);
+            GetSelected(editor).SplitTopBottom.Execute(null);
+            SplitSectionViewModel outer = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            SplitSectionViewModel inner = Assert.IsType<SplitSectionViewModel>(outer.Second);
+            outer.Resize(0.2);
+            inner.Resize(0.7);
+
+            editor.ResetLayout.Execute(null);
+            Assert.Equal(0.5, outer.Ratio);
+            Assert.Equal(0.5, inner.Ratio);
+            Assert.Same(web, outer.First);
+
+            editor.Undo.Execute(null);
+            SplitSectionViewModel restored = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            Assert.Equal(0.2, restored.Ratio);
+            Assert.Equal(0.7, Assert.IsType<SplitSectionViewModel>(restored.Second).Ratio);
+        }
+
+        [Fact]
+        public void ResetLayout_MakesEveryTileInARowTheSameSize()
+        {
+            ScreenEditorViewModel editor = _deck.CreateEditor("home");
+            GetSelected(editor).SplitLeftRight.Execute(null);
+            GetSelected(editor).SplitLeftRight.Execute(null);
+            GetSelected(editor).SplitLeftRight.Execute(null);
+
+            editor.ResetLayout.Execute(null);
+
+            SplitSectionViewModel first = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            SplitSectionViewModel second = Assert.IsType<SplitSectionViewModel>(first.Second);
+            SplitSectionViewModel third = Assert.IsType<SplitSectionViewModel>(second.Second);
+            Assert.Equal(0.25, first.Ratio);
+            Assert.Equal(0.3333, second.Ratio);
+            Assert.Equal(0.5, third.Ratio);
+        }
+
+        [Fact]
         public void Undo_RestoresUnsavedMarkdown()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");

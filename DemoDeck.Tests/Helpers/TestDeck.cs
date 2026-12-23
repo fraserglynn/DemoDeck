@@ -32,7 +32,7 @@ namespace DemoDeck.Tests.Helpers
         public ScreenEditorViewModel CreateEditor(string screenId)
         {
             Screen screen = Store.Deck.Screens.First(s => s.Id == screenId);
-            return new ScreenEditorViewModel(screen, Store, Files, Dialogs, SectionFactory);
+            return new ScreenEditorViewModel(screen, new List<UnsavedScreen>(), Store, Files, Dialogs, SectionFactory);
         }
 
         public MainViewModel CreateMain()

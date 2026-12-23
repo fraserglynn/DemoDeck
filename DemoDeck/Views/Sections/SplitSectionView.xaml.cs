@@ -1,5 +1,6 @@
 using DemoDeck.Models;
 using DemoDeck.ViewModels.Sections;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -15,7 +16,42 @@ namespace DemoDeck.Views.Sections
         public SplitSectionView()
         {
             InitializeComponent();
-            DataContextChanged += (_, _) => Build();
+            DataContextChanged += SplitSectionView_DataContextChanged;
+        }
+
+        private void SplitSectionView_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is SplitSectionViewModel oldSplit)
+            {
+                oldSplit.PropertyChanged -= Split_PropertyChanged;
+            }
+            if (e.NewValue is SplitSectionViewModel newSplit)
+            {
+                newSplit.PropertyChanged += Split_PropertyChanged;
+            }
+            Build();
+        }
+
+        private void Split_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(SplitSectionViewModel.Ratio) && sender is SplitSectionViewModel split)
+            {
+                SetTrackSize(split, 0, split.Ratio);
+                SetTrackSize(split, 2, 1 - split.Ratio);
+            }
+        }
+
+        private void SetTrackSize(SplitSectionViewModel split, int track, double share)
+        {
+            GridLength length = new GridLength(share, GridUnitType.Star);
+            if (split.Direction == SplitDirection.LeftRight)
+            {
+                grid.ColumnDefinitions[track].Width = length;
+            }
+            else
+            {
+                grid.RowDefinitions[track].Height = length;
+            }
         }
 
         private void Build()

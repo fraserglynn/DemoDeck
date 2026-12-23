@@ -56,6 +56,24 @@ namespace DemoDeck.ViewModels.Sections
             _editor?.RecordChange();
         }
 
+        // A row of several sections is made of splits inside splits, so each side's share depends on how many it holds.
+        public void ResetLayout()
+        {
+            double first = CountAlong(First);
+            Ratio = Math.Round(first / (first + CountAlong(Second)), 4);
+            (First as SplitSectionViewModel)?.ResetLayout();
+            (Second as SplitSectionViewModel)?.ResetLayout();
+        }
+
+        private int CountAlong(SectionViewModel section)
+        {
+            if (section is SplitSectionViewModel split && split.Direction == Direction)
+            {
+                return CountAlong(split.First) + CountAlong(split.Second);
+            }
+            return 1;
+        }
+
         public void Replace(SectionViewModel current, SectionViewModel replacement)
         {
             if (First == current)

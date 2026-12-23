@@ -2,6 +2,7 @@ using DemoDeck.Models;
 using DemoDeck.Services;
 using DemoDeck.Tests.Helpers;
 using DemoDeck.ViewModels;
+using DemoDeck.ViewModels.Sections;
 
 namespace DemoDeck.Tests.ViewModels
 {
@@ -147,6 +148,77 @@ namespace DemoDeck.Tests.ViewModels
             Assert.True(_deck.Kiosk.IsLocked);
         }
 
+        [Fact]
+        public void NewScreens_CanBeLinkedToBeforeSaving()
+        {
+            MainViewModel main = _deck.CreateMain();
+            string newId = AddNewScreenWithText(main, "Pricing", "Our prices");
+
+            GetEditor(main).SelectedScreenId = "home";
+            Assert.Equal("home", GetEditor(main).ScreenId);
+            Assert.Equal(0, _deck.Dialogs.AskToSaveCount);
+            Assert.Contains(GetEditor(main).Screens, s => s.Id == newId && s.Title == "Pricing");
+
+            GetSelected(GetEditor(main)).TapScreenId = newId;
+            GetEditor(main).Save.Execute(null);
+
+            Deck saved = _deck.Files.Load();
+            Assert.Equal(newId, Assert.IsType<EmptySection>(saved.Screens[0].Root).TapScreenId);
+            Assert.Equal("Pricing", saved.Screens[2].Title);
+            Assert.Equal("Our prices", _deck.Files.ReadMarkdown(Assert.IsType<MarkdownSection>(saved.Screens[2].Root).File));
+            _deck.Navigation.GoTo(newId);
+            Assert.Equal(newId, _deck.Navigation.CurrentScreenId);
+        }
+
+        [Fact]
+        public void NewScreens_KeepTheirContentWhenReturnedTo()
+        {
+            MainViewModel main = _deck.CreateMain();
+            string newId = AddNewScreenWithText(main, "Pricing", "Our prices");
+
+            GetEditor(main).SelectedScreenId = "home";
+            GetEditor(main).SelectedScreenId = newId;
+
+            Assert.Equal("Pricing", GetEditor(main).Title);
+            Assert.Equal("Our prices", Assert.IsType<MarkdownContentViewModel>(GetSelected(GetEditor(main)).Content).Text);
+            Assert.Equal(2, _deck.Store.Deck.Screens.Count);
+        }
+
+        [Fact]
+        public void NewScreens_AreDiscardedOnlyAfterConfirming()
+        {
+            MainViewModel main = _deck.CreateMain();
+            AddNewScreenWithText(main, "Pricing", "Our prices");
+            GetEditor(main).SelectedScreenId = "home";
+
+            _deck.Dialogs.ConfirmAnswer = false;
+            GetEditor(main).Cancel.Execute(null);
+            Assert.NotNull(main.Editor);
+
+            _deck.Dialogs.ConfirmAnswer = true;
+            main.Editor.Cancel.Execute(null);
+            Assert.Null(main.Editor);
+            Assert.Equal(2, OpenEditor(main).Screens.Count);
+        }
+
+        [Theory]
+        [InlineData(true, 3, false)]
+        [InlineData(false, 2, false)]
+        [InlineData(null, 2, true)]
+        public void OpeningSettings_AsksAboutNewScreens(bool? answer, int expectedScreens, bool isStillEditing)
+        {
+            MainViewModel main = _deck.CreateMain();
+            AddNewScreenWithText(main, "Pricing", "Our prices");
+            GetEditor(main).SelectedScreenId = "home";
+            _deck.Dialogs.SaveAnswer = answer;
+
+            GetEditor(main).OpenSettings.Execute(null);
+
+            Assert.Equal(1, _deck.Dialogs.AskToSaveCount);
+            Assert.Equal(expectedScreens, _deck.Store.Deck.Screens.Count);
+            Assert.Equal(isStillEditing, main.Editor != null);
+        }
+
         [Theory]
         [InlineData(true, "Changed", false)]
         [InlineData(false, "Home", false)]
@@ -179,6 +251,28 @@ namespace DemoDeck.Tests.ViewModels
             Assert.Null(main.Settings);
             Assert.Equal("product", main.Editor?.ScreenId);
             Assert.False(_deck.Kiosk.IsLocked);
+        }
+
+        private string AddNewScreenWithText(MainViewModel main, string title, string text)
+        {
+            OpenEditor(main).AddScreen.Execute(null);
+            ScreenEditorViewModel editor = GetEditor(main);
+            editor.Title = title;
+            editor.SelectedType = SectionType.Markdown;
+            Assert.IsType<MarkdownContentViewModel>(GetSelected(editor).Content).Text = text;
+            return editor.ScreenId;
+        }
+
+        private static ScreenEditorViewModel GetEditor(MainViewModel main)
+        {
+            Assert.NotNull(main.Editor);
+            return main.Editor;
+        }
+
+        private static ContentSectionViewModel GetSelected(ScreenEditorViewModel editor)
+        {
+            Assert.NotNull(editor.SelectedSection);
+            return editor.SelectedSection;
         }
 
         private ScreenEditorViewModel OpenEditor(MainViewModel main)

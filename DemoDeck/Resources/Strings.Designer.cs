@@ -447,5 +447,25 @@ namespace DemoDeck.Resources
         {
             get { return ResourceManager.GetString("SectionGap", resourceCulture); }
         }
+
+        public static string ResetLayout
+        {
+            get { return ResourceManager.GetString("ResetLayout", resourceCulture); }
+        }
+
+        public static string ResetLayoutHint
+        {
+            get { return ResourceManager.GetString("ResetLayoutHint", resourceCulture); }
+        }
+
+        public static string DiscardNewScreens
+        {
+            get { return ResourceManager.GetString("DiscardNewScreens", resourceCulture); }
+        }
+
+        public static string SaveNewScreensBeforeLeaving
+        {
+            get { return ResourceManager.GetString("SaveNewScreensBeforeLeaving", resourceCulture); }
+        }
     }
 }
