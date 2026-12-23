@@ -137,8 +137,8 @@
   <data name="Preview" xml:space="preserve">
     <value>Preview</value>
   </data>
-  <data name="PreviewButton" xml:space="preserve">
-    <value>Button</value>
+  <data name="PreviewLabel" xml:space="preserve">
+    <value>Label</value>
   </data>
   <data name="PreviewText" xml:space="preserve">
     <value>This is how text looks on a section.</value>
@@ -227,8 +227,7 @@
 
 Build your own screens from Markdown, web pages, images and videos. Anything except a web page can go to another screen when tapped.
 
-- **Ctrl+Shift+E** edits this screen and adds new ones
-- **Ctrl+Shift+S** opens settings, where you can manage screens and change the colours and font
+- **Ctrl+Shift+E** edits this screen. You can also add screens there, and open settings to manage them and change the colours and font
 - **Ctrl+Shift+Q** exits
 </value>
   </data>
@@ -238,25 +237,16 @@ Build your own screens from Markdown, web pages, images and videos. Anything exc
   <data name="NewScreen" xml:space="preserve">
     <value>New screen</value>
   </data>
-  <data name="NewLinkedScreen" xml:space="preserve">
-    <value>New screen to go to</value>
-  </data>
   <data name="SaveBeforeLeaving" xml:space="preserve">
     <value>Save your changes to this screen first?
 
 Choose No to discard them, or Cancel to stay here.</value>
   </data>
-  <data name="SaveToOpenNewScreen" xml:space="preserve">
-    <value>This screen is new, so your changes need saving before you can open it. Save them now?</value>
-  </data>
   <data name="SectionLabel" xml:space="preserve">
     <value>Label</value>
   </data>
   <data name="TapTarget" xml:space="preserve">
-    <value>When tapped, go to</value>
-  </data>
-  <data name="ClearTapTarget" xml:space="preserve">
-    <value>Do nothing when tapped</value>
+    <value>When tapped</value>
   </data>
   <data name="SectionColour" xml:space="preserve">
     <value>Colour, such as #2563EB</value>
@@ -266,5 +256,17 @@ Choose No to discard them, or Cancel to stay here.</value>
   </data>
   <data name="WebTapHint" xml:space="preserve">
     <value>Web pages handle their own taps, so they can't go to another screen.</value>
+  </data>
+  <data name="TapDoNothing" xml:space="preserve">
+    <value>Do nothing</value>
+  </data>
+  <data name="TapGoToScreen" xml:space="preserve">
+    <value>Go to screen</value>
+  </data>
+  <data name="SectionGap" xml:space="preserve">
+    <value>Gap between sections</value>
+  </data>
+  <data name="SectionCorners" xml:space="preserve">
+    <value>Section corner rounding</value>
   </data>
 </root>

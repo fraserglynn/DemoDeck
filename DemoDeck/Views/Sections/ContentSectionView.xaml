@@ -4,7 +4,7 @@
              xmlns:resources="clr-namespace:DemoDeck.Resources"
              xmlns:sections="clr-namespace:DemoDeck.Views.Sections">
 
-    <Border x:Name="border" Background="{DynamicResource SectionBackgroundBrush}" ClipToBounds="True">
+    <Border x:Name="border" Background="{DynamicResource BackgroundBrush}" ClipToBounds="True">
         <Border.Style>
             <Style TargetType="Border">
                 <Setter Property="BorderThickness" Value="0" />
@@ -48,6 +48,8 @@
                 <sections:TileButton.Style>
                     <Style TargetType="sections:TileButton">
                         <Setter Property="Background" Value="{DynamicResource SectionBackgroundBrush}" />
+                        <Setter Property="Margin" Value="{DynamicResource SectionMargin}" />
+                        <Setter Property="CornerRadius" Value="{DynamicResource SectionCornerRadius}" />
                         <Setter Property="Focusable" Value="False" />
                         <Setter Property="Template">
                             <Setter.Value>
@@ -65,7 +67,6 @@
                         </Setter>
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsTile}" Value="True">
-                                <Setter Property="Margin" Value="12" />
                                 <Setter Property="Cursor" Value="Hand" />
                                 <Setter Property="Focusable" Value="True" />
                             </DataTrigger>
@@ -87,7 +88,7 @@
 
                     <ContentControl Content="{Binding Content}" Focusable="False" />
 
-                    <TextBlock Text="{Binding Label}" Visibility="{Binding HasLabel, Converter={StaticResource BooleanToVisibility}}" Margin="20" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontFamily="{DynamicResource DeckFontFamily}" FontSize="{DynamicResource DeckButtonTextSize}">
+                    <TextBlock Text="{Binding Label}" Visibility="{Binding HasLabel, Converter={StaticResource BooleanToVisibility}}" Margin="20" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" FontFamily="{DynamicResource DeckFontFamily}" FontSize="{DynamicResource DeckLabelTextSize}">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
                                 <Setter Property="Grid.Row" Value="1" />

@@ -127,24 +127,6 @@ namespace DemoDeck.Tests.ViewModels
         }
 
         [Fact]
-        public void SwitchingToALinkedNewScreen_SavesFirst()
-        {
-            MainViewModel main = _deck.CreateMain();
-            ScreenEditorViewModel editor = OpenEditor(main);
-            editor.AddLinkedScreen.Execute(null);
-            string newScreenId = editor.Screens[2].Id;
-
-            _deck.Dialogs.ConfirmAnswer = false;
-            editor.SelectedScreenId = newScreenId;
-            Assert.Same(editor, main.Editor);
-
-            _deck.Dialogs.ConfirmAnswer = true;
-            editor.SelectedScreenId = newScreenId;
-            Assert.Equal(newScreenId, main.Editor?.ScreenId);
-            Assert.Equal(3, _deck.Store.Deck.Screens.Count);
-        }
-
-        [Fact]
         public void AddingAScreen_KeepsItOnlyWhenSaved()
         {
             MainViewModel main = _deck.CreateMain();
@@ -165,6 +147,40 @@ namespace DemoDeck.Tests.ViewModels
             Assert.True(_deck.Kiosk.IsLocked);
         }
 
+        [Theory]
+        [InlineData(true, "Changed", false)]
+        [InlineData(false, "Home", false)]
+        [InlineData(null, "Home", true)]
+        public void OpeningSettings_SavesDiscardsOrStays(bool? answer, string expectedTitle, bool isStillEditing)
+        {
+            MainViewModel main = _deck.CreateMain();
+            _deck.Dialogs.SaveAnswer = answer;
+            ScreenEditorViewModel editor = OpenEditor(main);
+            editor.Title = "Changed";
+
+            editor.OpenSettings.Execute(null);
+
+            Assert.Equal(expectedTitle, _deck.Store.Deck.Screens[0].Title);
+            Assert.Equal(isStillEditing, main.Editor != null);
+            Assert.Equal(isStillEditing, main.Settings == null);
+            Assert.False(_deck.Kiosk.IsLocked);
+        }
+
+        [Fact]
+        public void CancellingSettings_ReturnsToTheEditor()
+        {
+            MainViewModel main = _deck.CreateMain();
+            _deck.Navigation.GoTo("product");
+            OpenEditor(main).OpenSettings.Execute(null);
+            Assert.NotNull(main.Settings);
+
+            main.Settings.Cancel.Execute(null);
+
+            Assert.Null(main.Settings);
+            Assert.Equal("product", main.Editor?.ScreenId);
+            Assert.False(_deck.Kiosk.IsLocked);
+        }
+
         private ScreenEditorViewModel OpenEditor(MainViewModel main)
         {
             _deck.Kiosk.Press(KioskShortcut.Edit);
@@ -176,7 +192,7 @@ namespace DemoDeck.Tests.ViewModels
         public void Settings_CanOpenANewScreenForEditing()
         {
             MainViewModel main = _deck.CreateMain();
-            _deck.Kiosk.Press(KioskShortcut.Settings);
+            OpenEditor(main).OpenSettings.Execute(null);
             Assert.NotNull(main.Settings);
             main.Settings.AddScreen.Execute(null);
 
@@ -193,7 +209,7 @@ namespace DemoDeck.Tests.ViewModels
         {
             MainViewModel main = _deck.CreateMain();
             _deck.Navigation.GoTo("product");
-            _deck.Kiosk.Press(KioskShortcut.Settings);
+            OpenEditor(main).OpenSettings.Execute(null);
             Assert.NotNull(main.Settings);
 
             main.Settings.Screens[1].Delete.Execute(null);

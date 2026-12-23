@@ -4,7 +4,6 @@ using DemoDeck.Resources;
 using DemoDeck.Services;
 using DemoDeck.Stores;
 using DemoDeck.ViewModels.Sections;
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Input;
 
@@ -12,14 +11,11 @@ namespace DemoDeck.ViewModels
 {
     public class ScreenEditorViewModel : BaseViewModel
     {
-        private static readonly Dictionary<string, string> _noMarkdown = new Dictionary<string, string>();
-
         private readonly DeckStore _deckStore;
         private readonly IDeckFileService _deckFileService;
         private readonly IDialogService _dialogService;
         private readonly ISectionViewModelFactory _sectionFactory;
         private readonly EditHistory _history;
-        private List<Screen> _newScreens = new List<Screen>();
         private bool _isRecordingPaused;
 
         public event EventHandler? Closed;
@@ -27,8 +23,9 @@ namespace DemoDeck.ViewModels
         public string ScreenId { get; }
         public bool IsSaved { get; private set; }
         public Screen? NextScreen { get; private set; }
+        public bool IsSettingsRequested { get; private set; }
         public List<Option<SectionType>> SectionTypes { get; } = CreateSectionTypes();
-        public ObservableCollection<ScreenOptionViewModel> Screens { get; } = new ObservableCollection<ScreenOptionViewModel>();
+        public List<ScreenOptionViewModel> Screens { get; } = new List<ScreenOptionViewModel>();
 
         public string SelectedScreenId
         {
@@ -94,7 +91,7 @@ namespace DemoDeck.ViewModels
         public bool CanRedo => _history.CanRedo;
 
         public ICommand AddScreen => new RelayCommand(OpenNewScreen);
-        public ICommand AddLinkedScreen => new RelayCommand(LinkNewScreen);
+        public ICommand OpenSettings => new RelayCommand(LeaveForSettings);
         public ICommand Undo => new RelayCommand(UndoChange);
         public ICommand Redo => new RelayCommand(RedoChange);
         public ICommand Save => new RelayCommand(SaveScreen);
@@ -119,7 +116,7 @@ namespace DemoDeck.ViewModels
 
             _isRecordingPaused = true;
             Title = screen.Title;
-            _root = _sectionFactory.Create(screen.Root, this, _noMarkdown);
+            _root = _sectionFactory.Create(screen.Root, this);
             _isRecordingPaused = false;
 
             _history = new EditHistory(CreateState());
@@ -139,7 +136,7 @@ namespace DemoDeck.ViewModels
         public void Split(ContentSectionViewModel section, SplitDirection direction)
         {
             SplitSectionViewModel? parent = section.Parent;
-            SectionViewModel added = _sectionFactory.Create(new EmptySection(), this, _noMarkdown);
+            SectionViewModel added = _sectionFactory.Create(new EmptySection(), this);
             SplitSectionViewModel split = new SplitSectionViewModel(direction, 0.5, section, added, this);
 
             Replace(parent, section, split);
@@ -181,10 +178,7 @@ namespace DemoDeck.ViewModels
 
         private void SwitchTo(string screenId)
         {
-            // A screen added during this edit doesn't exist until the edit is saved, so discarding isn't an option.
-            bool isNew = _newScreens.Any(s => s.Id == screenId);
-            bool canLeave = isNew ? _dialogService.Confirm(Strings.SaveToOpenNewScreen) && SaveDeck() : SaveOrDiscard();
-            if (canLeave)
+            if (SaveOrDiscard())
             {
                 Close(_deckStore.Deck.Screens.First(s => s.Id == screenId));
             }
@@ -194,29 +188,17 @@ namespace DemoDeck.ViewModels
         {
             if (SaveOrDiscard())
             {
-                Close(CreateScreen(Strings.NewScreenTitle));
+                Close(new Screen { Id = IdHelper.Create(), Title = Strings.NewScreenTitle });
             }
         }
 
-        private void LinkNewScreen()
+        private void LeaveForSettings()
         {
-            if (SelectedSection != null)
+            if (SaveOrDiscard())
             {
-                string label = SelectedSection.Label.Trim();
-                Screen screen = CreateScreen(label.Length > 0 ? label : Strings.NewScreenTitle);
-                _newScreens.Add(screen);
-                Screens.Add(new ScreenOptionViewModel(screen.Id, screen.Title));
-
-                _isRecordingPaused = true;
-                SelectedSection.TapScreenId = screen.Id;
-                _isRecordingPaused = false;
-                RecordChange();
+                IsSettingsRequested = true;
+                Close(null);
             }
-        }
-
-        private static Screen CreateScreen(string title)
-        {
-            return new Screen { Id = IdHelper.Create(), Title = title };
         }
 
         private bool SaveOrDiscard()
@@ -272,7 +254,7 @@ namespace DemoDeck.ViewModels
 
         private string CreateState()
         {
-            EditState state = new EditState { Title = Title, Root = Root.ToModel(), NewScreens = _newScreens, Markdown = GetMarkdown() };
+            EditState state = new EditState { Title = Title, Root = Root.ToModel(), Markdown = GetMarkdown() };
             return JsonHelper.Serialize(state);
         }
 
@@ -282,25 +264,11 @@ namespace DemoDeck.ViewModels
 
             _isRecordingPaused = true;
             Title = state.Title;
-            RestoreNewScreens(state.NewScreens);
             Root = _sectionFactory.Create(state.Root, this, state.Markdown);
             Select(Root.GetContentSections().First());
             _isRecordingPaused = false;
 
             NotifyHistoryChanged();
-        }
-
-        private void RestoreNewScreens(List<Screen> newScreens)
-        {
-            foreach (Screen removed in _newScreens.Where(s => newScreens.Any(n => n.Id == s.Id) == false))
-            {
-                Screens.Remove(Screens.First(s => s.Id == removed.Id));
-            }
-            foreach (Screen added in newScreens.Where(n => _newScreens.Any(s => s.Id == n.Id) == false))
-            {
-                Screens.Add(new ScreenOptionViewModel(added.Id, added.Title));
-            }
-            _newScreens = newScreens;
         }
 
         private Dictionary<string, string> GetMarkdown()
@@ -320,7 +288,6 @@ namespace DemoDeck.ViewModels
         {
             OnPropertyChanged(nameof(CanUndo));
             OnPropertyChanged(nameof(CanRedo));
-            OnPropertyChanged(nameof(IsChanged));
         }
 
         private void SaveScreen()
@@ -342,7 +309,6 @@ namespace DemoDeck.ViewModels
             }
             screen.Title = Title.Trim().Length > 0 ? Title.Trim() : Strings.NewScreenTitle;
             screen.Root = Root.ToModel();
-            deck.Screens.AddRange(_newScreens);
 
             try
             {

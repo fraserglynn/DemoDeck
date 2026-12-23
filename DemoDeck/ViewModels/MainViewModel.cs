@@ -9,8 +9,6 @@ namespace DemoDeck.ViewModels
 {
     public class MainViewModel : BaseViewModel
     {
-        private static readonly Dictionary<string, string> _noMarkdown = new Dictionary<string, string>();
-
         private readonly DeckStore _deckStore;
         private readonly IDeckFileService _deckFileService;
         private readonly IDialogService _dialogService;
@@ -83,9 +81,6 @@ namespace DemoDeck.ViewModels
                 case KioskShortcut.Edit:
                     ToggleEditor();
                     break;
-                case KioskShortcut.Settings:
-                    ToggleSettings();
-                    break;
                 case KioskShortcut.Exit:
                     CloseRequested?.Invoke(this, EventArgs.Empty);
                     break;
@@ -104,18 +99,11 @@ namespace DemoDeck.ViewModels
             }
         }
 
-        private void ToggleSettings()
+        private void OpenSettings()
         {
-            if (Settings != null)
-            {
-                Settings.Cancel.Execute(null);
-            }
-            else if (Editor == null)
-            {
-                SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckFileService, _dialogService);
-                settings.Closed += Settings_Closed;
-                Settings = settings;
-            }
+            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckFileService, _dialogService);
+            settings.Closed += Settings_Closed;
+            Settings = settings;
         }
 
         private Screen GetScreen(string screenId)
@@ -145,6 +133,10 @@ namespace DemoDeck.ViewModels
                 _navigationService.GoTo(editor.NextScreen.Id);
                 OpenEditor(editor.NextScreen);
             }
+            else if (editor?.IsSettingsRequested == true)
+            {
+                OpenSettings();
+            }
         }
 
         private void Settings_Closed(object? sender, EventArgs e)
@@ -163,8 +155,8 @@ namespace DemoDeck.ViewModels
             if (screenToEdit != null)
             {
                 _navigationService.GoTo(screenToEdit);
-                OpenEditor(GetScreen(screenToEdit));
             }
+            OpenEditor(GetScreen(_navigationService.CurrentScreenId));
         }
 
         private void NavigationService_CurrentScreenChanged(object? sender, EventArgs e)
@@ -173,7 +165,7 @@ namespace DemoDeck.ViewModels
             if (OpenScreens.Any(s => s.Id == screenId) == false)
             {
                 Screen screen = GetScreen(screenId);
-                OpenScreens.Add(new ScreenViewModel(screenId, _sectionFactory.Create(screen.Root, null, _noMarkdown)));
+                OpenScreens.Add(new ScreenViewModel(screenId, _sectionFactory.Create(screen.Root, null)));
             }
 
             foreach (ScreenViewModel screen in OpenScreens)

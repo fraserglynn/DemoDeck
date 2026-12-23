@@ -126,41 +126,6 @@ namespace DemoDeck.Tests.ViewModels
         }
 
         [Fact]
-        public void AddLinkedScreen_IsSavedWithTheSection()
-        {
-            ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            GetSelected(editor).Label = "Pricing";
-
-            editor.AddLinkedScreen.Execute(null);
-            Assert.Equal(2, _deck.Store.Deck.Screens.Count);
-            editor.Save.Execute(null);
-
-            Screen added = _deck.Files.Load().Screens[2];
-            Assert.Equal("Pricing", added.Title);
-            TileSection home = Assert.IsAssignableFrom<TileSection>(_deck.Files.Load().Screens[0].Root);
-            Assert.Equal(home.TapScreenId, added.Id);
-        }
-
-        [Fact]
-        public void AddLinkedScreen_CanBeUndoneAndRedone()
-        {
-            ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            GetSelected(editor).TapScreenId = "product";
-            editor.AddLinkedScreen.Execute(null);
-
-            editor.Undo.Execute(null);
-            Assert.Equal(2, editor.Screens.Count);
-            Assert.Equal("product", GetSelected(editor).TapScreenId);
-
-            editor.Redo.Execute(null);
-            Assert.Equal(editor.Screens[2].Id, GetSelected(editor).TapScreenId);
-
-            editor.Undo.Execute(null);
-            editor.Save.Execute(null);
-            Assert.Equal(2, _deck.Files.Load().Screens.Count);
-        }
-
-        [Fact]
         public void Title_UpdatesTheScreenList()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");

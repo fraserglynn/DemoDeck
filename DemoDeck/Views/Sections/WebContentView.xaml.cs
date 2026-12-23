@@ -12,7 +12,7 @@ namespace DemoDeck.Views.Sections
     public partial class WebContentView : UserControl
     {
         private WebContentViewModel? _viewModel;
-        private WebView2? _browser;
+        private WebView2CompositionControl? _browser;
 
         public WebContentView()
         {
@@ -64,7 +64,8 @@ namespace DemoDeck.Views.Sections
                 return;
             }
 
-            WebView2 browser = new WebView2();
+            // Unlike WebView2, this draws as part of the app, so the section's rounded corners apply to it.
+            WebView2CompositionControl browser = new WebView2CompositionControl();
             _browser = browser;
             ShowMessage(string.Empty);
             host.Children.Add(browser);
@@ -132,7 +133,7 @@ namespace DemoDeck.Views.Sections
             }
         }
 
-        private void ShowFailure(WebView2 browser, string text)
+        private void ShowFailure(WebView2CompositionControl browser, string text)
         {
             if (_browser == browser)
             {

@@ -25,6 +25,7 @@
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Cancel}" Command="{Binding Cancel}" Margin="24 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Redo}" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}" Margin="8 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Undo}" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Settings}" Command="{Binding OpenSettings}" Margin="0 0 24 0" />
             </DockPanel>
         </Border>
 
@@ -89,9 +90,9 @@
                         <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.SectionLabel}" />
 
                         <TextBlock Text="{x:Static resources:Strings.TapTarget}" Style="{StaticResource FieldLabel}" />
-                        <ComboBox ItemsSource="{Binding DataContext.Screens, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding TapScreenId}" AutomationProperties.Name="{x:Static resources:Strings.TapTarget}" />
-                        <Button Content="{x:Static resources:Strings.NewLinkedScreen}" Command="{Binding DataContext.AddLinkedScreen, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0 8 0 0" />
-                        <Button Content="{x:Static resources:Strings.ClearTapTarget}" Command="{Binding ClearTap}" IsEnabled="{Binding IsTile}" Margin="0 8 0 0" />
+                        <RadioButton Content="{x:Static resources:Strings.TapDoNothing}" IsChecked="{Binding DoesNothing}" />
+                        <RadioButton Content="{x:Static resources:Strings.TapGoToScreen}" IsChecked="{Binding GoesToScreen}" />
+                        <ComboBox ItemsSource="{Binding DataContext.Screens, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding TapScreenId}" IsEnabled="{Binding GoesToScreen}" AutomationProperties.Name="{x:Static resources:Strings.TapGoToScreen}" Margin="0 8 0 0" />
 
                         <StackPanel Visibility="{Binding CanHaveColour, Converter={StaticResource BooleanToVisibility}}">
                             <TextBlock Text="{x:Static resources:Strings.SectionColour}" Style="{StaticResource FieldLabel}" />

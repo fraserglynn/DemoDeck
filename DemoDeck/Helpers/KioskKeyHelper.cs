@@ -33,8 +33,6 @@ namespace DemoDeck.Helpers
             {
                 case Key.E:
                     return KioskShortcut.Edit;
-                case Key.S:
-                    return KioskShortcut.Settings;
                 case Key.Q:
                     return KioskShortcut.Exit;
                 default:

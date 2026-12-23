@@ -5,6 +5,7 @@ using DemoDeck.Services;
 using DemoDeck.Stores;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Windows;
 using System.Windows.Input;
 
 namespace DemoDeck.ViewModels
@@ -43,6 +44,29 @@ namespace DemoDeck.ViewModels
             get => Get(24.0);
             set => Set(value);
         }
+
+        public double SectionGap
+        {
+            get => Get(0.0);
+            set
+            {
+                Set(value);
+                OnPropertyChanged(nameof(PreviewMargin));
+            }
+        }
+
+        public double SectionCornerRadius
+        {
+            get => Get(0.0);
+            set
+            {
+                Set(value);
+                OnPropertyChanged(nameof(PreviewCornerRadius));
+            }
+        }
+
+        public Thickness PreviewMargin => new Thickness(SectionGap / 2);
+        public CornerRadius PreviewCornerRadius => new CornerRadius(SectionCornerRadius);
 
         public HomeButtonPosition HomeButtonPosition
         {
@@ -123,6 +147,8 @@ namespace DemoDeck.ViewModels
             AccentText.Value = theme.AccentText;
             FontFamily = theme.FontFamily;
             TextSize = theme.TextSize;
+            SectionGap = theme.SectionGap;
+            SectionCornerRadius = theme.SectionCornerRadius;
             HomeButtonPosition = theme.HomeButtonPosition;
 
             AddMissingOptions(theme);
@@ -155,6 +181,8 @@ namespace DemoDeck.ViewModels
                     AccentText = AccentText.Value,
                     FontFamily = FontFamily,
                     TextSize = TextSize,
+                    SectionGap = SectionGap,
+                    SectionCornerRadius = SectionCornerRadius,
                     HomeButtonPosition = HomeButtonPosition
                 },
                 Screens = Screens.Select(CreateScreenModel).ToList()

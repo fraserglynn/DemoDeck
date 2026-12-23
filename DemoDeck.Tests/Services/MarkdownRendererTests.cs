@@ -1,6 +1,5 @@
 using DemoDeck.Services;
 using DemoDeck.Tests.Helpers;
-using System.Windows;
 using System.Windows.Documents;
 
 namespace DemoDeck.Tests.Services

@@ -51,7 +51,41 @@ namespace DemoDeck.ViewModels.Sections
         public string TapScreenId
         {
             get => Get(string.Empty);
-            set => SetOption(value);
+            set
+            {
+                if (string.IsNullOrEmpty(value) == false)
+                {
+                    Set(true, nameof(GoesToScreen));
+                }
+                SetOption(value);
+            }
+        }
+
+        // Radio buttons also report being cleared, which can arrive while another section is being selected, so only a choice counts.
+        public bool GoesToScreen
+        {
+            get => Get(false);
+            set
+            {
+                if (value)
+                {
+                    Set(true);
+                    OnPropertyChanged(nameof(DoesNothing));
+                }
+            }
+        }
+
+        public bool DoesNothing
+        {
+            get => GoesToScreen == false;
+            set
+            {
+                if (value)
+                {
+                    Set(false, nameof(GoesToScreen));
+                    TapScreenId = string.Empty;
+                }
+            }
         }
 
         // Web pages handle their own taps.
@@ -73,7 +107,6 @@ namespace DemoDeck.ViewModels.Sections
         }
 
         public ICommand Tap => new RelayCommand(GoToScreen);
-        public ICommand ClearTap => new RelayCommand(() => TapScreenId = string.Empty);
         public ICommand Select => new RelayCommand(() => _editor?.Select(this));
         public ICommand SplitLeftRight => new RelayCommand(() => _editor?.Split(this, SplitDirection.LeftRight));
         public ICommand SplitTopBottom => new RelayCommand(() => _editor?.Split(this, SplitDirection.TopBottom));
@@ -91,6 +124,7 @@ namespace DemoDeck.ViewModels.Sections
                 Set(tile.Label, nameof(Label));
                 Set(tile.Colour, nameof(Colour));
                 Set(tile.TapScreenId, nameof(TapScreenId));
+                Set(tile.TapScreenId.Length > 0, nameof(GoesToScreen));
             }
         }
 
@@ -123,11 +157,13 @@ namespace DemoDeck.ViewModels.Sections
         {
             Set(value, propertyName);
             NotifyTileChanged();
-            _editor?.RecordChange($"{GetHashCode()}.{propertyName}");
+            // Typing joins into one undo step, but each choice of screen is its own.
+            _editor?.RecordChange(propertyName == nameof(TapScreenId) ? null : $"{GetHashCode()}.{propertyName}");
         }
 
         private void NotifyTileChanged()
         {
+            OnPropertyChanged(nameof(DoesNothing));
             OnPropertyChanged(nameof(CanBeTile));
             OnPropertyChanged(nameof(CanHaveColour));
             OnPropertyChanged(nameof(IsTile));

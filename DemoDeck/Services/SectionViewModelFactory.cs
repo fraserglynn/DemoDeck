@@ -23,6 +23,11 @@ namespace DemoDeck.Services
             _webEnvironmentService = webEnvironmentService;
         }
 
+        public SectionViewModel Create(Section section, ScreenEditorViewModel? editor)
+        {
+            return Create(section, editor, _noMarkdown);
+        }
+
         public SectionViewModel Create(Section section, ScreenEditorViewModel? editor, IReadOnlyDictionary<string, string> unsavedMarkdown)
         {
             if (section is SplitSection split)

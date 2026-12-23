@@ -10,6 +10,11 @@ namespace DemoDeck.Services
     public interface ISectionViewModelFactory
     {
         /// <summary>
+        /// Creates a section and everything inside it.
+        /// </summary>
+        SectionViewModel Create(Section section, ScreenEditorViewModel? editor);
+
+        /// <summary>
         /// Creates a section and everything inside it, using any unsaved Markdown in place of the saved files.
         /// </summary>
         SectionViewModel Create(Section section, ScreenEditorViewModel? editor, IReadOnlyDictionary<string, string> unsavedMarkdown);

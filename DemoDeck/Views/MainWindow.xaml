@@ -18,7 +18,7 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <ContentControl Content="{Binding Root}" Focusable="False" Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibility}}" />
+                    <ContentControl Content="{Binding Root}" Focusable="False" Margin="{DynamicResource SectionMargin}" Visibility="{Binding IsActive, Converter={StaticResource BooleanToVisibility}}" />
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

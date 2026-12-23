@@ -72,6 +72,36 @@ namespace DemoDeck.Tests.ViewModels.Sections
         }
 
         [Fact]
+        public void ChoosingDoNothing_ClearsTheScreenAndCanBeUndone()
+        {
+            ScreenEditorViewModel editor = _deck.CreateEditor("home");
+            Assert.NotNull(editor.SelectedSection);
+            Assert.True(editor.SelectedSection.DoesNothing);
+            editor.SelectedSection.GoesToScreen = true;
+            Assert.False(editor.IsChanged);
+            editor.SelectedSection.TapScreenId = "product";
+
+            editor.SelectedSection.DoesNothing = true;
+            Assert.False(editor.SelectedSection.GoesToScreen);
+            Assert.Equal("", editor.SelectedSection.TapScreenId);
+
+            editor.Undo.Execute(null);
+            Assert.True(editor.SelectedSection.GoesToScreen);
+            Assert.Equal("product", editor.SelectedSection.TapScreenId);
+        }
+
+        [Fact]
+        public void ClearingARadioButton_KeepsTheScreen()
+        {
+            ContentSectionViewModel section = Create(new ImageSection { TapScreenId = "product" });
+
+            section.GoesToScreen = false;
+
+            Assert.True(section.GoesToScreen);
+            Assert.Equal("product", section.TapScreenId);
+        }
+
+        [Fact]
         public void WebPages_CannotBeTiles()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
@@ -96,7 +126,7 @@ namespace DemoDeck.Tests.ViewModels.Sections
 
         private ContentSectionViewModel Create(Section section)
         {
-            return Assert.IsType<ContentSectionViewModel>(_deck.SectionFactory.Create(section, null, new Dictionary<string, string>()));
+            return Assert.IsType<ContentSectionViewModel>(_deck.SectionFactory.Create(section, null));
         }
     }
 }

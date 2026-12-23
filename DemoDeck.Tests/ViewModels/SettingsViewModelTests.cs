@@ -22,6 +22,8 @@ namespace DemoDeck.Tests.ViewModels
             settings.Screens[0].Delete.Execute(null);
             settings.Accent.Value = "#622650";
             settings.HomeButtonPosition = HomeButtonPosition.TopRight;
+            settings.SectionGap = 0;
+            settings.SectionCornerRadius = 30;
 
             settings.Save.Execute(null);
 
@@ -31,6 +33,8 @@ namespace DemoDeck.Tests.ViewModels
             Assert.IsType<WebSection>(saved.Screens[0].Root);
             Assert.Equal("#622650", saved.Theme.Accent);
             Assert.Equal(HomeButtonPosition.TopRight, saved.Theme.HomeButtonPosition);
+            Assert.Equal(0, saved.Theme.SectionGap);
+            Assert.Equal(30, saved.Theme.SectionCornerRadius);
         }
 
         [Fact]

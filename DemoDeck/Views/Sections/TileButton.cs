@@ -9,14 +9,19 @@ namespace DemoDeck.Views.Sections
     // Leaves input alone unless it can be tapped, so that scrolling and playing videos still work inside it.
     public class TileButton : Button
     {
-        private const double TileCornerRadius = 12;
-
-        public static readonly DependencyProperty IsTileProperty = DependencyProperty.Register(nameof(IsTile), typeof(bool), typeof(TileButton), new PropertyMetadata(false, OnIsTileChanged));
+        public static readonly DependencyProperty IsTileProperty = DependencyProperty.Register(nameof(IsTile), typeof(bool), typeof(TileButton), new PropertyMetadata(false));
+        public static readonly DependencyProperty CornerRadiusProperty = DependencyProperty.Register(nameof(CornerRadius), typeof(double), typeof(TileButton), new PropertyMetadata(0.0, OnCornerRadiusChanged));
 
         public bool IsTile
         {
             get => (bool)GetValue(IsTileProperty);
             set => SetValue(IsTileProperty, value);
+        }
+
+        public double CornerRadius
+        {
+            get => (double)GetValue(CornerRadiusProperty);
+            set => SetValue(CornerRadiusProperty, value);
         }
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
@@ -54,14 +59,14 @@ namespace DemoDeck.Views.Sections
             return IsTile ? base.OnCreateAutomationPeer() : new FrameworkElementAutomationPeer(this);
         }
 
-        private static void OnIsTileChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        private static void OnCornerRadiusChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
         {
             ((TileButton)sender).UpdateClip();
         }
 
         private void UpdateClip()
         {
-            Clip = IsTile ? new RectangleGeometry(new Rect(RenderSize), TileCornerRadius, TileCornerRadius) : null;
+            Clip = new RectangleGeometry(new Rect(RenderSize), CornerRadius, CornerRadius);
         }
     }
 }

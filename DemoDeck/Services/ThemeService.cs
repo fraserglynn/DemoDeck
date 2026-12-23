@@ -21,7 +21,11 @@ namespace DemoDeck.Services
 
             double textSize = Math.Clamp(theme.TextSize, 8, 120);
             resources[ThemeKeys.TextSize] = textSize;
-            resources[ThemeKeys.ButtonTextSize] = textSize * 1.4;
+            resources[ThemeKeys.LabelTextSize] = textSize * 1.4;
+
+            // Each section and the screen edge give half the gap, so it is the same everywhere.
+            resources[ThemeKeys.SectionMargin] = new Thickness(Math.Clamp(theme.SectionGap, 0, 100) / 2);
+            resources[ThemeKeys.SectionCornerRadius] = Math.Clamp(theme.SectionCornerRadius, 0, 200);
         }
     }
 }

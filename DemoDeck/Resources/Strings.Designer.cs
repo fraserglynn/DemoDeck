@@ -243,9 +243,9 @@ namespace DemoDeck.Resources
             get { return ResourceManager.GetString("Preview", resourceCulture); }
         }
 
-        public static string PreviewButton
+        public static string PreviewLabel
         {
-            get { return ResourceManager.GetString("PreviewButton", resourceCulture); }
+            get { return ResourceManager.GetString("PreviewLabel", resourceCulture); }
         }
 
         public static string PreviewText
@@ -393,19 +393,9 @@ namespace DemoDeck.Resources
             get { return ResourceManager.GetString("NewScreen", resourceCulture); }
         }
 
-        public static string NewLinkedScreen
-        {
-            get { return ResourceManager.GetString("NewLinkedScreen", resourceCulture); }
-        }
-
         public static string SaveBeforeLeaving
         {
             get { return ResourceManager.GetString("SaveBeforeLeaving", resourceCulture); }
-        }
-
-        public static string SaveToOpenNewScreen
-        {
-            get { return ResourceManager.GetString("SaveToOpenNewScreen", resourceCulture); }
         }
 
         public static string SectionLabel
@@ -416,11 +406,6 @@ namespace DemoDeck.Resources
         public static string TapTarget
         {
             get { return ResourceManager.GetString("TapTarget", resourceCulture); }
-        }
-
-        public static string ClearTapTarget
-        {
-            get { return ResourceManager.GetString("ClearTapTarget", resourceCulture); }
         }
 
         public static string SectionColour
@@ -436,6 +421,26 @@ namespace DemoDeck.Resources
         public static string WebTapHint
         {
             get { return ResourceManager.GetString("WebTapHint", resourceCulture); }
+        }
+
+        public static string TapDoNothing
+        {
+            get { return ResourceManager.GetString("TapDoNothing", resourceCulture); }
+        }
+
+        public static string TapGoToScreen
+        {
+            get { return ResourceManager.GetString("TapGoToScreen", resourceCulture); }
+        }
+
+        public static string SectionCorners
+        {
+            get { return ResourceManager.GetString("SectionCorners", resourceCulture); }
+        }
+
+        public static string SectionGap
+        {
+            get { return ResourceManager.GetString("SectionGap", resourceCulture); }
         }
     }
 }

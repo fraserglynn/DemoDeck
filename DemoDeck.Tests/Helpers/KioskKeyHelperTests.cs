@@ -23,10 +23,10 @@ namespace DemoDeck.Tests.Helpers
 
         [Theory]
         [InlineData(Key.E, true, true, KioskShortcut.Edit)]
-        [InlineData(Key.S, true, true, KioskShortcut.Settings)]
         [InlineData(Key.Q, true, true, KioskShortcut.Exit)]
         [InlineData(Key.E, true, false, null)]
         [InlineData(Key.E, false, true, null)]
+        [InlineData(Key.S, true, true, null)]
         [InlineData(Key.A, true, true, null)]
         public void GetShortcut_NeedsCtrlAndShift(Key key, bool isCtrlDown, bool isShiftDown, KioskShortcut? expected)
         {

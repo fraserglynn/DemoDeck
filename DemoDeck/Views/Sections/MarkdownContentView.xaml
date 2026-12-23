@@ -1,14 +1,16 @@
 <UserControl x:Class="DemoDeck.Views.Sections.MarkdownContentView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:resources="clr-namespace:DemoDeck.Resources">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <FlowDocumentScrollViewer Document="{Binding Document, Mode=OneWay}" IsSelectionEnabled="False" Focusable="False" ContextMenu="{x:Null}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <FlowDocumentScrollViewer.Template>
-            <ControlTemplate TargetType="FlowDocumentScrollViewer">
-                <ScrollViewer x:Name="PART_ContentHost" CanContentScroll="True" PanningMode="VerticalOnly" Focusable="False" />
-            </ControlTemplate>
-        </FlowDocumentScrollViewer.Template>
-    </FlowDocumentScrollViewer>
+    <!-- The document's own scrolling ignores touch, so the outer viewer scrolls instead. -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False" Background="Transparent">
+        <FlowDocumentScrollViewer Document="{Binding Document, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
+            <FlowDocumentScrollViewer.Template>
+                <ControlTemplate TargetType="FlowDocumentScrollViewer">
+                    <ScrollViewer x:Name="PART_ContentHost" CanContentScroll="True" Focusable="False" />
+                </ControlTemplate>
+            </FlowDocumentScrollViewer.Template>
+        </FlowDocumentScrollViewer>
+    </ScrollViewer>
 
 </UserControl>

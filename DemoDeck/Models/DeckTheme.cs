@@ -9,6 +9,8 @@ namespace DemoDeck.Models
         public string AccentText { get; set; } = "#FFFFFF";
         public string FontFamily { get; set; } = "Segoe UI";
         public double TextSize { get; set; } = 24;
+        public double SectionGap { get; set; } = 12;
+        public double SectionCornerRadius { get; set; } = 12;
         public HomeButtonPosition HomeButtonPosition { get; set; } = HomeButtonPosition.BottomLeft;
     }
 }

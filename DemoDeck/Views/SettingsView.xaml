@@ -94,19 +94,33 @@
                     <ComboBox ItemsSource="{Binding Fonts}" SelectedItem="{Binding FontFamily}" AutomationProperties.Name="{x:Static resources:Strings.Font}" />
                     <TextBlock Text="{x:Static resources:Strings.TextSize}" Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}" AutomationProperties.Name="{x:Static resources:Strings.TextSize}" />
+                    <DockPanel Margin="0 18 0 6">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SectionGap}" FontSize="15" />
+                        <TextBlock Text="{x:Static resources:Strings.SectionGap}" Style="{StaticResource FieldLabel}" Margin="0" />
+                    </DockPanel>
+                    <Slider Value="{Binding SectionGap}" Maximum="60" TickFrequency="2" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" LargeChange="10" SmallChange="2" AutomationProperties.Name="{x:Static resources:Strings.SectionGap}" />
+                    <DockPanel Margin="0 18 0 6">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding SectionCornerRadius}" FontSize="15" />
+                        <TextBlock Text="{x:Static resources:Strings.SectionCorners}" Style="{StaticResource FieldLabel}" Margin="0" />
+                    </DockPanel>
+                    <Slider Value="{Binding SectionCornerRadius}" Maximum="60" TickFrequency="2" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" LargeChange="10" SmallChange="2" AutomationProperties.Name="{x:Static resources:Strings.SectionCorners}" />
                     <TextBlock Text="{x:Static resources:Strings.HomeButtonPosition}" Style="{StaticResource FieldLabel}" />
                     <ComboBox ItemsSource="{Binding HomeButtonPositions}" DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding HomeButtonPosition}" AutomationProperties.Name="{x:Static resources:Strings.HomeButtonPosition}" />
 
                     <TextBlock Text="{x:Static resources:Strings.Preview}" Style="{StaticResource FieldLabel}" />
-                    <Border Background="{Binding Background.Brush}" BorderBrush="{StaticResource EditorBorder}" BorderThickness="1" Padding="20">
-                        <Border Background="{Binding SectionBackground.Brush}" Padding="20">
-                            <StackPanel TextElement.FontFamily="{Binding FontFamily}">
+                    <Border Background="{Binding Background.Brush}" BorderBrush="{StaticResource EditorBorder}" BorderThickness="1">
+                        <Grid Margin="{Binding PreviewMargin}" TextElement.FontFamily="{Binding FontFamily}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Background="{Binding SectionBackground.Brush}" CornerRadius="{Binding PreviewCornerRadius}" Margin="{Binding PreviewMargin}" Padding="20">
                                 <TextBlock Text="{x:Static resources:Strings.PreviewText}" Foreground="{Binding Text.Brush}" FontSize="{Binding TextSize}" TextWrapping="Wrap" />
-                                <Border Background="{Binding Accent.Brush}" CornerRadius="12" Padding="20 12" Margin="0 16 0 0" HorizontalAlignment="Left">
-                                    <TextBlock Text="{x:Static resources:Strings.PreviewButton}" Foreground="{Binding AccentText.Brush}" FontSize="{Binding TextSize}" FontWeight="SemiBold" />
-                                </Border>
-                            </StackPanel>
-                        </Border>
+                            </Border>
+                            <Border Grid.Column="1" Background="{Binding Accent.Brush}" CornerRadius="{Binding PreviewCornerRadius}" Margin="{Binding PreviewMargin}" Padding="20">
+                                <TextBlock Text="{x:Static resources:Strings.PreviewLabel}" Foreground="{Binding AccentText.Brush}" FontSize="{Binding TextSize}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
                     </Border>
 
                     <Button Content="{x:Static resources:Strings.ResetTheme}" Command="{Binding ResetTheme}" Margin="0 16 0 0" HorizontalAlignment="Left" />
