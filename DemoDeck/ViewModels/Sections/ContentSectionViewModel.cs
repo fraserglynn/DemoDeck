@@ -50,9 +50,8 @@ namespace DemoDeck.ViewModels.Sections
 
         public OptionalChoiceViewModel TapTarget { get; }
 
-        // Web pages handle their own taps.
-        public bool CanBeTile => Content.Type != SectionType.Web;
-        public bool CanHaveColour => CanBeTile && Content.Type != SectionType.Markdown;
+        public bool CanBeTile => Content.CanBeTile;
+        public bool CanHaveColour => CanBeTile && Content.CanHaveColour;
         public bool IsTile => CanBeTile && TapTarget.Value.Length > 0;
         public bool HasLabel => CanBeTile && Label.Length > 0;
         public bool IsOnlyLabel => Content.Type == SectionType.Empty;
