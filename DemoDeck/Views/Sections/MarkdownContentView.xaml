@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- The document's own scrolling ignores touch, so the outer viewer scrolls instead. -->
-    <ScrollViewer VerticalScrollBarVisibility="Hidden" PanningMode="VerticalOnly" Focusable="False" Background="Transparent">
+    <ScrollViewer Style="{StaticResource OverlayScrollViewer}" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False" Background="Transparent">
         <FlowDocumentScrollViewer Document="{Binding Document, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
             <FlowDocumentScrollViewer.Template>
                 <ControlTemplate TargetType="FlowDocumentScrollViewer">

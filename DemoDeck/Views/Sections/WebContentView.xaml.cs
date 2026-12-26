@@ -79,7 +79,6 @@ namespace DemoDeck.Views.Sections
                 {
                     Configure(browser.CoreWebView2);
                     browser.Source = _viewModel.Address;
-                    await browser.CoreWebView2.CallDevToolsProtocolMethodAsync("Emulation.setScrollbarsHidden", "{\"hidden\":true}");
                 }
             }
             catch (WebView2RuntimeNotFoundException)
