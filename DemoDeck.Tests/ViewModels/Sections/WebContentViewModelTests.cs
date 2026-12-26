@@ -75,6 +75,46 @@ namespace DemoDeck.Tests.ViewModels.Sections
         }
 
         [Fact]
+        public void NewSections_EachGetTheirOwnProfile()
+        {
+            Assert.NotEqual(Create(new WebSection()).ProfileName, Create(new WebSection()).ProfileName);
+        }
+
+        [Fact]
+        public void ShareSiteData_UsesTheMainProfileUntilItIsTurnedOff()
+        {
+            Guid profile = Guid.NewGuid();
+            WebContentViewModel web = Create(new WebSection { ProfileId = profile, ShareSiteData = true });
+            Assert.Null(web.ProfileName);
+
+            web.ShareSiteData = false;
+            Assert.Equal(profile.ToString(), web.ProfileName);
+        }
+
+        [Fact]
+        public void Profile_StaysTheSameWhenTheSectionIsEdited()
+        {
+            Guid profile = Guid.NewGuid();
+            _deck.Store.Deck.Screens[1].Root = new WebSection { Url = "example.com", ProfileId = profile };
+            ScreenEditorViewModel editor = _deck.CreateEditor("product");
+
+            GetWeb(editor).Url = "example.org";
+            GetWeb(editor).ShareSiteData = true;
+            editor.Layout.SelectedType = SectionType.Image;
+            editor.Undo.Execute(null);
+            Assert.True(GetWeb(editor).ShareSiteData);
+
+            editor.Undo.Execute(null);
+            Assert.Equal(profile.ToString(), GetWeb(editor).ProfileName);
+
+            editor.Save.Execute(null);
+            WebSection saved = Assert.IsType<WebSection>(_deck.Files.Load().Screens[1].Root);
+            Assert.Equal("example.org", saved.Url);
+            Assert.False(saved.ShareSiteData);
+            Assert.Equal(profile, saved.ProfileId);
+        }
+
+        [Fact]
         public async Task LoadingDevices_KeepsTheChoice()
         {
             _deck.Devices.Cameras.AddRange(new[] { "First", "Second" });

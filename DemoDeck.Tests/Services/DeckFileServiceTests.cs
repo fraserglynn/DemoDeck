@@ -49,7 +49,7 @@ namespace DemoDeck.Tests.Services
                 Ratio = 0.3,
                 First = new SplitSection
                 {
-                    First = new WebSection { Url = "https://example.com", AllowedSites = { "partner.com" }, Camera = "Webcam", Microphone = "Headset" },
+                    First = new WebSection { Url = "https://example.com", AllowedSites = { "partner.com" }, Camera = "Webcam", Microphone = "Headset", ShareSiteData = true, ProfileId = Guid.NewGuid() },
                     Second = new ImageSection { File = "media/a.png", Fill = true, Label = "Photo", TapScreenId = "product" }
                 },
                 Second = new SplitSection
@@ -89,6 +89,41 @@ namespace DemoDeck.Tests.Services
             _deck.Files.Save(_deck.Store.Deck);
 
             Assert.Equal("home", _deck.Files.Load().HomeScreenId);
+        }
+
+        [Fact]
+        public void Load_GivesEveryWebSectionItsOwnProfile()
+        {
+            Guid profile = Guid.NewGuid();
+            Deck deck = SaveAndLoad(
+                new WebSection { ProfileId = profile },
+                new SplitSection { First = new WebSection(), Second = new WebSection() },
+                new WebSection { ProfileId = profile });
+
+            List<Guid> profiles = GetProfiles(deck);
+            Assert.Equal(profile, profiles[0]);
+            Assert.Equal(4, profiles.Distinct().Count());
+            Assert.DoesNotContain(Guid.Empty, profiles);
+            Assert.Equal(profiles, GetProfiles(_deck.Files.Load()));
+        }
+
+        [Fact]
+        public void Load_WorksWhenNewProfilesCannotBeSaved()
+        {
+            _deck.Files.Save(_deck.Store.Deck);
+            string path = GetPath("deck.json");
+            string saved = File.ReadAllText(path);
+            File.SetAttributes(path, FileAttributes.ReadOnly);
+
+            try
+            {
+                Assert.DoesNotContain(Guid.Empty, GetProfiles(_deck.Files.Load()));
+                Assert.Equal(saved, File.ReadAllText(path));
+            }
+            finally
+            {
+                File.SetAttributes(path, FileAttributes.Normal);
+            }
         }
 
         [Theory]
@@ -243,6 +278,11 @@ namespace DemoDeck.Tests.Services
             _deck.Store.Deck.Screens = sections.Select((s, i) => new Screen { Id = $"screen{i}", Root = s }).ToList();
             _deck.Files.Save(_deck.Store.Deck);
             return _deck.Files.Load();
+        }
+
+        private static List<Guid> GetProfiles(Deck deck)
+        {
+            return deck.Screens.SelectMany(s => SectionHelper.GetAll(s.Root)).OfType<WebSection>().Select(w => w.ProfileId).ToList();
         }
 
         private void AssertIsComplete(Section section, Deck deck)

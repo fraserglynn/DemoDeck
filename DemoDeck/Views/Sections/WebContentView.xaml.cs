@@ -48,7 +48,7 @@ namespace DemoDeck.Views.Sections
             {
                 ShowAddress();
             }
-            else if (e.PropertyName == nameof(WebContentViewModel.Camera) || e.PropertyName == nameof(WebContentViewModel.Microphone))
+            else if (e.PropertyName is nameof(WebContentViewModel.Camera) or nameof(WebContentViewModel.Microphone) or nameof(WebContentViewModel.ShareSiteData))
             {
                 CloseBrowser();
                 ShowAddress();
@@ -72,13 +72,20 @@ namespace DemoDeck.Views.Sections
 
             // Unlike WebView2, this draws as part of the app, so the section's rounded corners apply to it.
             WebView2CompositionControl browser = new WebView2CompositionControl();
+            string? profileName = _viewModel.ProfileName;
             _browser = browser;
             ShowMessage(string.Empty);
             host.Children.Add(browser);
 
             try
             {
-                await browser.EnsureCoreWebView2Async(await _viewModel.GetEnvironment());
+                CoreWebView2Environment environment = await _viewModel.GetEnvironment();
+                CoreWebView2ControllerOptions options = environment.CreateCoreWebView2ControllerOptions();
+                if (profileName != null)
+                {
+                    options.ProfileName = profileName;
+                }
+                await browser.EnsureCoreWebView2Async(environment, options);
 
                 // The section may have been closed while the browser was starting.
                 if (_browser == browser && _viewModel != null)
@@ -132,7 +139,7 @@ namespace DemoDeck.Views.Sections
             bool canUse = _viewModel != null && _viewModel.CanUse(e.PermissionKind, e.Uri);
             e.State = canUse ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
 
-            // A remembered answer would also apply to other sections that show the same site.
+            // A remembered answer would outlast a change to this section's choice, and apply to others that share its site data.
             e.SavesInProfile = false;
         }
 

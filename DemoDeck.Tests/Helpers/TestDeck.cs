@@ -29,7 +29,7 @@ namespace DemoDeck.Tests.Helpers
             SectionFactory = new SectionViewModelFactory(Devices, Files, Dialogs, new MarkdownRenderer(Files), Navigation, new WebEnvironmentService());
 
             Store.Deck.Screens.Add(new Screen { Id = "home", Title = "Home" });
-            Store.Deck.Screens.Add(new Screen { Id = "product", Title = "Product", Root = new WebSection { Url = "example.com" } });
+            Store.Deck.Screens.Add(new Screen { Id = "product", Title = "Product", Root = new WebSection { Url = "example.com", ProfileId = Guid.NewGuid() } });
             Store.Deck.HomeScreenId = "home";
         }
 

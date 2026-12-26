@@ -89,7 +89,8 @@
                                     <TextBlock Text="{x:Static resources:Strings.AllowedSitesHint}" Style="{StaticResource FieldHint}" />
                                     <ContentControl Content="{Binding Camera}" Focusable="False" />
                                     <ContentControl Content="{Binding Microphone}" Focusable="False" />
-                                    <TextBlock Text="{x:Static resources:Strings.WebTapHint}" Style="{StaticResource FieldHint}" Margin="0 18 0 0" />
+                                    <CheckBox Content="{x:Static resources:Strings.ShareSiteData}" IsChecked="{Binding ShareSiteData}" />
+                                    <TextBlock Text="{x:Static resources:Strings.ShareSiteDataHint}" Style="{StaticResource FieldHint}" />
                                 </StackPanel>
                             </DataTemplate>
 

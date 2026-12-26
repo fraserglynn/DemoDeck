@@ -64,7 +64,7 @@ All three are on to begin with. Tapping a video plays or pauses it, unless the s
 
 Type the **Web address** and press Enter.
 
-<img src="/guide/section-web.png" alt="The options for a web page: its address, allowed sites, camera and microphone" width="380" />
+<img src="/guide/section-web.png" alt="The options for a web page: its address, allowed sites, camera, microphone and whether it shares cookies and site data" width="380" />
 
 ### Allowed sites
 
@@ -75,6 +75,10 @@ Links that would open a new window open in the same section instead.
 ### Camera and microphone
 
 Web pages can't use a camera or microphone unless you choose which one under **Use this camera** or **Use this microphone**. If you've listed allowed sites, other sites can't use it.
+
+### Cookies and site data
+
+Each web page section keeps its own cookies and site data, so signing in to a website in one section doesn't sign you in to it in the others. If you want some sections to share them, tick **Share cookies and site data** on each of those sections.
 
 ### What's different from a browser
 
