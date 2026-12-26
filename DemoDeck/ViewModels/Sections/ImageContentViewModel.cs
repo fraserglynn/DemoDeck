@@ -39,7 +39,7 @@ namespace DemoDeck.ViewModels.Sections
             set => Set(value);
         }
 
-        public ICommand ChooseFile => new RelayCommand(PickFile);
+        public ICommand ChooseFile => new RelayCommand(async () => await ChooseFileAsync());
 
         public ImageContentViewModel(ImageSection section, IDeckFileService deckFileService, IDialogService dialogService)
         {
@@ -54,9 +54,9 @@ namespace DemoDeck.ViewModels.Sections
             return new ImageSection { File = File, Fill = Fill };
         }
 
-        private void PickFile()
+        public async Task ChooseFileAsync()
         {
-            File = MediaPickerHelper.Pick(Strings.ImageFilter, _dialogService, _deckFileService) ?? File;
+            File = await PickMediaAsync(Strings.ImageFilter, _dialogService, _deckFileService) ?? File;
         }
     }
 }

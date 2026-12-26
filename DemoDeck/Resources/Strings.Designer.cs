@@ -542,5 +542,20 @@ namespace DemoDeck.Resources
         {
             get { return ResourceManager.GetString("UpdateDevelopmentBuild", resourceCulture); }
         }
+
+        public static string Importing
+        {
+            get { return ResourceManager.GetString("Importing", resourceCulture); }
+        }
+
+        public static string StartFailed
+        {
+            get { return ResourceManager.GetString("StartFailed", resourceCulture); }
+        }
+
+        public static string UnexpectedError
+        {
+            get { return ResourceManager.GetString("UnexpectedError", resourceCulture); }
+        }
     }
 }

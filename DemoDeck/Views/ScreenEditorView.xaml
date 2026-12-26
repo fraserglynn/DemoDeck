@@ -5,6 +5,15 @@
              xmlns:sectionViewModels="clr-namespace:DemoDeck.ViewModels.Sections">
 
     <Grid Background="{StaticResource EditorBackground}">
+        <Grid.Style>
+            <Style TargetType="Grid">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedSection.Content.IsImporting}" Value="True">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Grid.Style>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="380" />
@@ -83,6 +92,7 @@
 
                         </ContentControl.Resources>
                     </ContentControl>
+                    <TextBlock Text="{x:Static resources:Strings.Importing}" Visibility="{Binding SelectedSection.Content.IsImporting, Converter={StaticResource BooleanToVisibility}, FallbackValue=Collapsed}" Style="{StaticResource FieldHint}" AutomationProperties.LiveSetting="Polite" />
 
                     <StackPanel DataContext="{Binding SelectedSection}" Visibility="{Binding CanBeTile, Converter={StaticResource BooleanToVisibility}}">
                         <TextBlock Text="{x:Static resources:Strings.SectionLabel}" Style="{StaticResource FieldLabel}" />

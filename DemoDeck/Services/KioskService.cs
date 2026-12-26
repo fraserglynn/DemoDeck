@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace DemoDeck.Services
 {
@@ -12,8 +13,8 @@ namespace DemoDeck.Services
         private readonly KeyboardProc _keyboardProc;
         private Window? _window;
         private IntPtr _windowHandle;
-        private IntPtr _hook;
-        private bool _isLocked;
+        private Dispatcher? _hookDispatcher;
+        private volatile bool _isLocked;
         private Key _heldShortcutKey;
 
         public event EventHandler<KioskShortcut>? ShortcutPressed;
@@ -28,11 +29,7 @@ namespace DemoDeck.Services
         {
             _window = window;
             _windowHandle = new WindowInteropHelper(window).EnsureHandle();
-            _hook = SetWindowsHookEx(WH_KEYBOARD_LL, _keyboardProc, GetModuleHandle(null), 0);
-            if (_hook == IntPtr.Zero)
-            {
-                throw new Win32Exception();
-            }
+            StartHook();
             DisableEdgeSwipes();
         }
 
@@ -48,11 +45,32 @@ namespace DemoDeck.Services
 
         public void Dispose()
         {
-            if (_hook != IntPtr.Zero)
+            _hookDispatcher?.InvokeShutdown();
+            _hookDispatcher = null;
+        }
+
+        // Windows silently removes a hook that is slow to answer, so it gets a thread that nothing else can hold up.
+        private void StartHook()
+        {
+            TaskCompletionSource started = new TaskCompletionSource();
+            Thread thread = new Thread(() => RunHook(started)) { IsBackground = true };
+            thread.Start();
+            started.Task.GetAwaiter().GetResult();
+        }
+
+        private void RunHook(TaskCompletionSource started)
+        {
+            IntPtr hook = SetWindowsHookEx(WH_KEYBOARD_LL, _keyboardProc, GetModuleHandle(null), 0);
+            if (hook == IntPtr.Zero)
             {
-                UnhookWindowsHookEx(_hook);
-                _hook = IntPtr.Zero;
+                started.SetException(new Win32Exception());
+                return;
             }
+
+            _hookDispatcher = Dispatcher.CurrentDispatcher;
+            started.SetResult();
+            Dispatcher.Run();
+            UnhookWindowsHookEx(hook);
         }
 
         private void SetLocked(bool isLocked)
@@ -81,7 +99,7 @@ namespace DemoDeck.Services
                     _heldShortcutKey = Key.None;
                 }
             }
-            return CallNextHookEx(_hook, code, message, data);
+            return CallNextHookEx(IntPtr.Zero, code, message, data);
         }
 
         private bool OnKeyDown(Key key, bool isAltDown)

@@ -1,3 +1,4 @@
+using DemoDeck.Helpers;
 using DemoDeck.Resources;
 using DemoDeck.ViewModels.Sections;
 using Microsoft.Web.WebView2.Core;
@@ -75,9 +76,12 @@ namespace DemoDeck.Views.Sections
                 await browser.EnsureCoreWebView2Async(await _viewModel.GetEnvironment());
 
                 // The section may have been closed while the browser was starting.
+                if (_browser == browser)
+                {
+                    await ConfigureAsync(browser.CoreWebView2);
+                }
                 if (_browser == browser && _viewModel?.Address != null)
                 {
-                    Configure(browser.CoreWebView2);
                     browser.Source = _viewModel.Address;
                 }
             }
@@ -91,16 +95,12 @@ namespace DemoDeck.Views.Sections
             }
         }
 
-        private void Configure(CoreWebView2 browser)
+        private async Task ConfigureAsync(CoreWebView2 browser)
         {
-            browser.Settings.AreDefaultContextMenusEnabled = false;
-            browser.Settings.AreDevToolsEnabled = false;
-            browser.Settings.AreBrowserAcceleratorKeysEnabled = false;
-            browser.Settings.IsStatusBarEnabled = false;
             browser.NavigationStarting += Browser_NavigationStarting;
             browser.NewWindowRequested += Browser_NewWindowRequested;
-            browser.LaunchingExternalUriScheme += (_, e) => e.Cancel = true;
             browser.ProcessFailed += Browser_ProcessFailed;
+            await WebLockdownHelper.ApplyAsync(browser);
         }
 
         private void Browser_NavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
@@ -111,7 +111,10 @@ namespace DemoDeck.Views.Sections
         private void Browser_NewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
         {
             e.Handled = true;
-            if (_browser != null && _viewModel != null && _viewModel.IsAllowed(e.Uri))
+
+            // Some pages open a blank window first, which would replace this one with an empty page.
+            bool isWebAddress = WebAddressHelper.Parse(e.Uri) != null;
+            if (_browser != null && _viewModel != null && isWebAddress && _viewModel.IsAllowed(e.Uri))
             {
                 _browser.CoreWebView2.Navigate(e.Uri);
             }

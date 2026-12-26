@@ -30,7 +30,7 @@ namespace DemoDeck.Services
         /// <summary>
         /// Copies a media file into the deck and returns its path relative to the deck folder.
         /// </summary>
-        string ImportMedia(string sourcePath);
+        Task<string> ImportMediaAsync(string sourcePath);
 
         /// <summary>
         /// Gets the full path of a deck file, or null if it is outside the deck folder.

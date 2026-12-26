@@ -10,6 +10,8 @@ namespace DemoDeck.Tests.Helpers
         [InlineData("", null)]
         [InlineData("file:///C:/Windows", null)]
         [InlineData("not a site", null)]
+        [InlineData("about:blank", null)]
+        [InlineData("blob:https://example.com/1234", null)]
         public void Parse_ReturnsWebAddressesOnly(string address, string? expected)
         {
             Assert.Equal(expected, WebAddressHelper.Parse(address)?.AbsoluteUri);

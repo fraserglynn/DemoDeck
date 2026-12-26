@@ -59,19 +59,9 @@ namespace DemoDeck.Services
             WriteFile(path, Encoding.UTF8.GetBytes(text));
         }
 
-        public string ImportMedia(string sourcePath)
+        public Task<string> ImportMediaAsync(string sourcePath)
         {
-            string folder = Path.Combine(_folder, MediaFolder);
-            Directory.CreateDirectory(folder);
-
-            string fileName = Path.GetFileName(sourcePath);
-            if (File.Exists(Path.Combine(folder, fileName)))
-            {
-                fileName = $"{Path.GetFileNameWithoutExtension(sourcePath)}-{IdHelper.Create()}{Path.GetExtension(sourcePath)}";
-            }
-
-            File.Copy(sourcePath, Path.Combine(folder, fileName));
-            return $"{MediaFolder}/{fileName}";
+            return Task.Run(() => ImportMedia(sourcePath));
         }
 
         public string? GetFullPath(string file)
@@ -87,6 +77,21 @@ namespace DemoDeck.Services
                 return path;
             }
             return null;
+        }
+
+        private string ImportMedia(string sourcePath)
+        {
+            string folder = Path.Combine(_folder, MediaFolder);
+            Directory.CreateDirectory(folder);
+
+            string fileName = Path.GetFileName(sourcePath);
+            if (File.Exists(Path.Combine(folder, fileName)))
+            {
+                fileName = $"{Path.GetFileNameWithoutExtension(sourcePath)}-{IdHelper.Create()}{Path.GetExtension(sourcePath)}";
+            }
+
+            File.Copy(sourcePath, Path.Combine(folder, fileName));
+            return $"{MediaFolder}/{fileName}";
         }
 
         // The deck file is written last, so a starter deck that wasn't finished is created again next time.
