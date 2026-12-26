@@ -22,41 +22,58 @@
             </DockPanel>
         </Border>
 
-        <Border Grid.Row="1" Background="{StaticResource EditorPanel}" Margin="12 12 6 12" Padding="20">
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0 0 0 12">
-                    <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.AddScreen}" Command="{Binding AddScreen}" />
-                    <TextBlock Text="{x:Static resources:Strings.Screens}" Style="{StaticResource PanelHeading}" />
+        <DockPanel Grid.Row="1" Margin="12 12 6 12">
+            <Border DockPanel.Dock="Bottom" DataContext="{Binding Updates}" Background="{StaticResource EditorPanel}" Margin="0 12 0 0" Padding="20">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.UpdateCheck}" Command="{Binding Check}" IsEnabled="{Binding CanStart}" Visibility="{Binding IsCheckVisible, Converter={StaticResource BooleanToVisibility}}" VerticalAlignment="Top" Margin="12 0 0 0" />
+                    <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.UpdateInstall}" Command="{Binding Update}" IsEnabled="{Binding CanStart}" Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibility}}" Style="{StaticResource PrimaryButton}" VerticalAlignment="Top" Margin="12 0 0 0" />
+                    <StackPanel>
+                        <TextBlock Text="{x:Static resources:Strings.Updates}" Style="{StaticResource PanelHeading}" />
+                        <TextBlock Text="{Binding Version}" Style="{StaticResource FieldHint}" />
+                        <TextBlock Text="{Binding Status}" Style="{StaticResource FieldLabel}" Margin="0 6 0 0" AutomationProperties.LiveSetting="Polite" />
+                        <ScrollViewer MaxHeight="160" Margin="0 6 0 0" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False" Visibility="{Binding IsUpdateAvailable, Converter={StaticResource BooleanToVisibility}}">
+                            <TextBlock Text="{Binding Notes}" Style="{StaticResource FieldHint}" Margin="0" />
+                        </ScrollViewer>
+                    </StackPanel>
                 </DockPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False">
-                    <ItemsControl ItemsSource="{Binding Screens}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <DockPanel Margin="0 6 12 6">
-                                    <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Delete}" Command="{Binding Delete}" IsEnabled="{Binding CanDelete}" Style="{StaticResource DangerButton}" Margin="8 0 0 0" />
-                                    <Button DockPanel.Dock="Right" Command="{Binding MakeHome}" IsEnabled="{Binding CanDelete}" Width="140" Margin="8 0 0 0">
-                                        <TextBlock>
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value="{x:Static resources:Strings.MakeHome}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsHome}" Value="True">
-                                                            <Setter Property="Text" Value="{x:Static resources:Strings.HomeLabel}" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </Button>
-                                    <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.EditScreen}" Command="{Binding Edit}" Style="{StaticResource PrimaryButton}" Margin="8 0 0 0" />
-                                    <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" VerticalContentAlignment="Center" />
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
+            </Border>
+
+            <Border Background="{StaticResource EditorPanel}" Padding="20">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0 0 0 12">
+                        <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.AddScreen}" Command="{Binding AddScreen}" />
+                        <TextBlock Text="{x:Static resources:Strings.Screens}" Style="{StaticResource PanelHeading}" />
+                    </DockPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False">
+                        <ItemsControl ItemsSource="{Binding Screens}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0 6 12 6">
+                                        <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Delete}" Command="{Binding Delete}" IsEnabled="{Binding CanDelete}" Style="{StaticResource DangerButton}" Margin="8 0 0 0" />
+                                        <Button DockPanel.Dock="Right" Command="{Binding MakeHome}" IsEnabled="{Binding CanDelete}" Width="140" Margin="8 0 0 0">
+                                            <TextBlock>
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="{x:Static resources:Strings.MakeHome}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsHome}" Value="True">
+                                                                <Setter Property="Text" Value="{x:Static resources:Strings.HomeLabel}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Button>
+                                        <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.EditScreen}" Command="{Binding Edit}" Style="{StaticResource PrimaryButton}" Margin="8 0 0 0" />
+                                        <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" VerticalContentAlignment="Center" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </DockPanel>
 
         <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource EditorPanel}" Margin="6 12 12 12" Padding="20">
             <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False">

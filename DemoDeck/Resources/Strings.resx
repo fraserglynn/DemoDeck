@@ -289,4 +289,51 @@ Choose No to discard them, or Cancel to stay here.</value>
   <data name="Exit" xml:space="preserve">
     <value>Exit DemoDeck</value>
   </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UpdateVersion" xml:space="preserve">
+    <value>DemoDeck {0}</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateInstall" xml:space="preserve">
+    <value>Update and restart</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>You're up to date.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Version {0} is available.</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading the update… {0}%</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>Version {0} is ready to install.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Couldn't check for updates. Check your internet connection and try again.</value>
+  </data>
+  <data name="UpdateDownloadFailed" xml:space="preserve">
+    <value>Couldn't download the update. Check your internet connection and try again.</value>
+  </data>
+  <data name="UpdateDamaged" xml:space="preserve">
+    <value>The download was damaged, so nothing has changed. Try again.</value>
+  </data>
+  <data name="UpdateFolderReadOnly" xml:space="preserve">
+    <value>DemoDeck can't update itself because its folder is read-only.</value>
+  </data>
+  <data name="UpdateInstallFailed" xml:space="preserve">
+    <value>The update couldn't be installed, so DemoDeck hasn't changed.
+
+{0}</value>
+  </data>
+  <data name="UpdateDevelopmentBuild" xml:space="preserve">
+    <value>This is a development build, so it can't update itself.</value>
+  </data>
 </root>
