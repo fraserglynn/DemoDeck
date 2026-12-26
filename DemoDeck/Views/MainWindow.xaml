@@ -6,7 +6,8 @@
         WindowState="Maximized"
         ResizeMode="NoResize"
         Background="{DynamicResource BackgroundBrush}"
-        Title="{x:Static resources:Strings.AppName}">
+        Title="{x:Static resources:Strings.AppName}"
+        Icon="/Assets/demodeck.ico">
 
     <Grid>
 
