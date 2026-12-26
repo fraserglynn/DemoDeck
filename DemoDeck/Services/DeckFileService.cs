@@ -193,12 +193,16 @@ namespace DemoDeck.Services
             }
         }
 
-        // Writing to a temporary file first means a power cut can't leave a half-written deck.
+        // Writing to a temporary file first, and waiting for it to reach the disk, means a power cut can't leave a half-written deck.
         private void WriteFile(string path, byte[] content)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? _folder);
             string temporaryPath = path + ".tmp";
-            File.WriteAllBytes(temporaryPath, content);
+            using (FileStream stream = File.Create(temporaryPath))
+            {
+                stream.Write(content);
+                stream.Flush(true);
+            }
             File.Move(temporaryPath, path, true);
         }
     }

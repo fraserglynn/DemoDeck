@@ -60,6 +60,26 @@
                                 </StackPanel>
                             </DataTemplate>
 
+                            <DataTemplate DataType="{x:Type sectionViewModels:CaptureDeviceViewModel}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource FieldLabel}" />
+                                    <RadioButton Content="{x:Static resources:Strings.DeviceDoNotAllow}" IsChecked="{Binding IsOff}" />
+                                    <RadioButton Content="{Binding AllowText}" IsChecked="{Binding IsOn}" />
+                                    <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding Value}" IsEnabled="{Binding IsOn}" DropDownOpened="Device_DropDownOpened" AutomationProperties.Name="{Binding AllowText}" Margin="0 8 0 0" />
+                                    <TextBlock Text="{Binding Hint}" AutomationProperties.LiveSetting="Polite">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource FieldHint}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Hint}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+
                             <DataTemplate DataType="{x:Type sectionViewModels:WebContentViewModel}">
                                 <StackPanel>
                                     <TextBlock Text="{x:Static resources:Strings.WebAddress}" Style="{StaticResource FieldLabel}" />
@@ -67,6 +87,8 @@
                                     <TextBlock Text="{x:Static resources:Strings.AllowedSites}" Style="{StaticResource FieldLabel}" />
                                     <TextBox Text="{Binding AllowedSites, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.AllowedSites}" AcceptsReturn="True" Height="120" VerticalScrollBarVisibility="Auto" />
                                     <TextBlock Text="{x:Static resources:Strings.AllowedSitesHint}" Style="{StaticResource FieldHint}" />
+                                    <ContentControl Content="{Binding Camera}" Focusable="False" />
+                                    <ContentControl Content="{Binding Microphone}" Focusable="False" />
                                     <TextBlock Text="{x:Static resources:Strings.WebTapHint}" Style="{StaticResource FieldHint}" Margin="0 18 0 0" />
                                 </StackPanel>
                             </DataTemplate>
@@ -99,9 +121,9 @@
                         <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.SectionLabel}" />
 
                         <TextBlock Text="{x:Static resources:Strings.TapTarget}" Style="{StaticResource FieldLabel}" />
-                        <RadioButton Content="{x:Static resources:Strings.TapDoNothing}" IsChecked="{Binding DoesNothing}" />
-                        <RadioButton Content="{x:Static resources:Strings.TapGoToScreen}" IsChecked="{Binding GoesToScreen}" />
-                        <ComboBox ItemsSource="{Binding DataContext.Screens, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding TapScreenId}" IsEnabled="{Binding GoesToScreen}" AutomationProperties.Name="{x:Static resources:Strings.TapGoToScreen}" Margin="0 8 0 0" />
+                        <RadioButton Content="{x:Static resources:Strings.TapDoNothing}" IsChecked="{Binding TapTarget.IsOff}" />
+                        <RadioButton Content="{x:Static resources:Strings.TapGoToScreen}" IsChecked="{Binding TapTarget.IsOn}" />
+                        <ComboBox ItemsSource="{Binding DataContext.Screens, RelativeSource={RelativeSource AncestorType=UserControl}}" DisplayMemberPath="Title" SelectedValuePath="Id" SelectedValue="{Binding TapTarget.Value}" IsEnabled="{Binding TapTarget.IsOn}" AutomationProperties.Name="{x:Static resources:Strings.TapGoToScreen}" Margin="0 8 0 0" />
 
                         <StackPanel Visibility="{Binding CanHaveColour, Converter={StaticResource BooleanToVisibility}}">
                             <TextBlock Text="{x:Static resources:Strings.SectionColour}" Style="{StaticResource FieldLabel}" />

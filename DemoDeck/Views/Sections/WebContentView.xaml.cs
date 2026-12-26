@@ -48,6 +48,11 @@ namespace DemoDeck.Views.Sections
             {
                 ShowAddress();
             }
+            else if (e.PropertyName == nameof(WebContentViewModel.Camera) || e.PropertyName == nameof(WebContentViewModel.Microphone))
+            {
+                CloseBrowser();
+                ShowAddress();
+            }
         }
 
         private async void ShowAddress()
@@ -76,9 +81,9 @@ namespace DemoDeck.Views.Sections
                 await browser.EnsureCoreWebView2Async(await _viewModel.GetEnvironment());
 
                 // The section may have been closed while the browser was starting.
-                if (_browser == browser)
+                if (_browser == browser && _viewModel != null)
                 {
-                    await ConfigureAsync(browser.CoreWebView2);
+                    await ConfigureAsync(browser.CoreWebView2, _viewModel);
                 }
                 if (_browser == browser && _viewModel?.Address != null)
                 {
@@ -95,12 +100,14 @@ namespace DemoDeck.Views.Sections
             }
         }
 
-        private async Task ConfigureAsync(CoreWebView2 browser)
+        private async Task ConfigureAsync(CoreWebView2 browser, WebContentViewModel viewModel)
         {
             browser.NavigationStarting += Browser_NavigationStarting;
             browser.NewWindowRequested += Browser_NewWindowRequested;
+            browser.PermissionRequested += Browser_PermissionRequested;
             browser.ProcessFailed += Browser_ProcessFailed;
             await WebLockdownHelper.ApplyAsync(browser);
+            await browser.AddScriptToExecuteOnDocumentCreatedAsync(WebDeviceHelper.CreateScript(viewModel.Camera.Value, viewModel.Microphone.Value));
         }
 
         private void Browser_NavigationStarting(object? sender, CoreWebView2NavigationStartingEventArgs e)
@@ -118,6 +125,15 @@ namespace DemoDeck.Views.Sections
             {
                 _browser.CoreWebView2.Navigate(e.Uri);
             }
+        }
+
+        private void Browser_PermissionRequested(object? sender, CoreWebView2PermissionRequestedEventArgs e)
+        {
+            bool canUse = _viewModel != null && _viewModel.CanUse(e.PermissionKind, e.Uri);
+            e.State = canUse ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+
+            // A remembered answer would also apply to other sections that show the same site.
+            e.SavesInProfile = false;
         }
 
         private void Browser_ProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)

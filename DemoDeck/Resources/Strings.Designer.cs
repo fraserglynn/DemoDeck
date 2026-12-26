@@ -557,5 +557,40 @@ namespace DemoDeck.Resources
         {
             get { return ResourceManager.GetString("UnexpectedError", resourceCulture); }
         }
+
+        public static string Camera
+        {
+            get { return ResourceManager.GetString("Camera", resourceCulture); }
+        }
+
+        public static string CameraAllow
+        {
+            get { return ResourceManager.GetString("CameraAllow", resourceCulture); }
+        }
+
+        public static string Microphone
+        {
+            get { return ResourceManager.GetString("Microphone", resourceCulture); }
+        }
+
+        public static string MicrophoneAllow
+        {
+            get { return ResourceManager.GetString("MicrophoneAllow", resourceCulture); }
+        }
+
+        public static string DeviceDoNotAllow
+        {
+            get { return ResourceManager.GetString("DeviceDoNotAllow", resourceCulture); }
+        }
+
+        public static string DeviceNotConnected
+        {
+            get { return ResourceManager.GetString("DeviceNotConnected", resourceCulture); }
+        }
+
+        public static string DeviceNoneFound
+        {
+            get { return ResourceManager.GetString("DeviceNoneFound", resourceCulture); }
+        }
     }
 }

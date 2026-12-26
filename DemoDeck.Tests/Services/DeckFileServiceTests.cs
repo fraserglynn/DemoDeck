@@ -49,7 +49,7 @@ namespace DemoDeck.Tests.Services
                 Ratio = 0.3,
                 First = new SplitSection
                 {
-                    First = new WebSection { Url = "https://example.com", AllowedSites = { "partner.com" } },
+                    First = new WebSection { Url = "https://example.com", AllowedSites = { "partner.com" }, Camera = "Webcam", Microphone = "Headset" },
                     Second = new ImageSection { File = "media/a.png", Fill = true, Label = "Photo", TapScreenId = "product" }
                 },
                 Second = new SplitSection

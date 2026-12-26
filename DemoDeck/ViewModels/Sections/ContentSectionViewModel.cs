@@ -48,50 +48,12 @@ namespace DemoDeck.ViewModels.Sections
             set => SetOption(value);
         }
 
-        public string TapScreenId
-        {
-            get => Get(string.Empty);
-            set
-            {
-                if (string.IsNullOrEmpty(value) == false)
-                {
-                    Set(true, nameof(GoesToScreen));
-                }
-                SetOption(value);
-            }
-        }
-
-        // Radio buttons also report being cleared, which can arrive while another section is being selected, so only a choice counts.
-        public bool GoesToScreen
-        {
-            get => Get(false);
-            set
-            {
-                if (value)
-                {
-                    Set(true);
-                    OnPropertyChanged(nameof(DoesNothing));
-                }
-            }
-        }
-
-        public bool DoesNothing
-        {
-            get => GoesToScreen == false;
-            set
-            {
-                if (value)
-                {
-                    Set(false, nameof(GoesToScreen));
-                    TapScreenId = string.Empty;
-                }
-            }
-        }
+        public OptionalChoiceViewModel TapTarget { get; }
 
         // Web pages handle their own taps.
         public bool CanBeTile => Content.Type != SectionType.Web;
         public bool CanHaveColour => CanBeTile && Content.Type != SectionType.Markdown;
-        public bool IsTile => CanBeTile && TapScreenId.Length > 0;
+        public bool IsTile => CanBeTile && TapTarget.Value.Length > 0;
         public bool HasLabel => CanBeTile && Label.Length > 0;
         public bool IsOnlyLabel => Content.Type == SectionType.Empty;
         public bool UsesAccent => CanHaveColour && IsTile && CustomBackground == null;
@@ -119,13 +81,11 @@ namespace DemoDeck.ViewModels.Sections
             _content = content;
             _content.PropertyChanged += Content_PropertyChanged;
 
-            if (section is TileSection tile)
-            {
-                Set(tile.Label, nameof(Label));
-                Set(tile.Colour, nameof(Colour));
-                Set(tile.TapScreenId, nameof(TapScreenId));
-                Set(tile.TapScreenId.Length > 0, nameof(GoesToScreen));
-            }
+            TileSection? tile = section as TileSection;
+            Set(tile?.Label, nameof(Label));
+            Set(tile?.Colour, nameof(Colour));
+            TapTarget = new OptionalChoiceViewModel(tile?.TapScreenId ?? string.Empty);
+            TapTarget.PropertyChanged += TapTarget_PropertyChanged;
         }
 
         public override Section ToModel()
@@ -135,7 +95,7 @@ namespace DemoDeck.ViewModels.Sections
             {
                 tile.Label = Label;
                 tile.Colour = Colour;
-                tile.TapScreenId = TapScreenId;
+                tile.TapScreenId = TapTarget.Value;
             }
             return section;
         }
@@ -149,7 +109,7 @@ namespace DemoDeck.ViewModels.Sections
         {
             if (IsTile && IsEditing == false)
             {
-                _navigationService.GoTo(TapScreenId);
+                _navigationService.GoTo(TapTarget.Value);
             }
         }
 
@@ -157,13 +117,11 @@ namespace DemoDeck.ViewModels.Sections
         {
             Set(value, propertyName);
             NotifyTileChanged();
-            // Typing joins into one undo step, but each choice of screen is its own.
-            _layout?.NotifyChanged(propertyName == nameof(TapScreenId) ? null : $"{GetHashCode()}.{propertyName}");
+            _layout?.NotifyChanged($"{GetHashCode()}.{propertyName}");
         }
 
         private void NotifyTileChanged()
         {
-            OnPropertyChanged(nameof(DoesNothing));
             OnPropertyChanged(nameof(CanBeTile));
             OnPropertyChanged(nameof(CanHaveColour));
             OnPropertyChanged(nameof(IsTile));
@@ -172,6 +130,16 @@ namespace DemoDeck.ViewModels.Sections
             OnPropertyChanged(nameof(CustomBackground));
             OnPropertyChanged(nameof(UsesAccent));
             OnPropertyChanged(nameof(IsColoured));
+        }
+
+        // Typing joins into one undo step, but each choice of screen is its own.
+        private void TapTarget_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(OptionalChoiceViewModel.Value))
+            {
+                NotifyTileChanged();
+                _layout?.NotifyChanged();
+            }
         }
 
         private void Content_PropertyChanged(object? sender, PropertyChangedEventArgs e)

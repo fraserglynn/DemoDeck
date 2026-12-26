@@ -206,7 +206,7 @@ namespace DemoDeck.Tests.ViewModels
             Assert.Equal(0, _deck.Dialogs.AskToSaveCount);
             Assert.Contains(GetEditor(main).Screens, s => s.Id == newId && s.Title == "Pricing");
 
-            GetSelected(GetEditor(main)).TapScreenId = newId;
+            GetSelected(GetEditor(main)).TapTarget.Value = newId;
             GetEditor(main).Save.Execute(null);
 
             Deck saved = _deck.Files.Load();

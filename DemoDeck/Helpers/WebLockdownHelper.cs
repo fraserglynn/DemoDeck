@@ -41,13 +41,22 @@ namespace DemoDeck.Helpers
 
             browser.LaunchingExternalUriScheme += (_, e) => e.Cancel = true;
             browser.DownloadStarting += (_, e) => e.Cancel = true;
-            browser.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
             browser.ScreenCaptureStarting += (_, e) => e.Cancel = true;
 
             // The file picker setting only works once page events are turned on.
             await browser.CallDevToolsProtocolMethodAsync("Page.enable", "{}");
             await browser.CallDevToolsProtocolMethodAsync("Page.setInterceptFileChooserDialog", """{"enabled":true}""");
             await browser.AddScriptToExecuteOnDocumentCreatedAsync(Script);
+            await ForgetPermissionsAsync(browser.Profile);
+        }
+
+        // The browser doesn't ask again about anything it was once told to remember, which earlier versions let it do.
+        private static async Task ForgetPermissionsAsync(CoreWebView2Profile profile)
+        {
+            foreach (CoreWebView2PermissionSetting setting in await profile.GetNonDefaultPermissionSettingsAsync())
+            {
+                await profile.SetPermissionStateAsync(setting.PermissionKind, setting.PermissionOrigin, CoreWebView2PermissionState.Default);
+            }
         }
     }
 }
