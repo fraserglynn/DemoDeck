@@ -1,0 +1,77 @@
+/*
+ * Colours and font from the app, so the site looks like DemoDeck.
+ * The light colours are the defaults in DemoDeck/Models/DeckTheme.cs, and the dark ones match the edit screen's top bar.
+ * The --ifm-color-primary shades are the primary colour mixed 10/15/30% towards black (dark) or white (light).
+ */
+
+:root {
+  --dd-surface: #ffffff;
+  --dd-surface-container: #f3f4f6;
+  --dd-on-surface: #1f2937;
+  --dd-on-surface-variant: #4b5563;
+  --dd-outline-variant: #d1d5db;
+  --dd-radius: 12px;
+
+  --ifm-color-primary: #2563eb;
+  --ifm-color-primary-dark: #2159d4;
+  --ifm-color-primary-darker: #1f54c8;
+  --ifm-color-primary-darkest: #1a45a4;
+  --ifm-color-primary-light: #3b73ed;
+  --ifm-color-primary-lighter: #467aee;
+  --ifm-color-primary-lightest: #6692f1;
+
+  --ifm-font-family-base: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --ifm-heading-font-weight: 600;
+  --ifm-background-color: var(--dd-surface);
+  --ifm-font-color-base: var(--dd-on-surface);
+  --ifm-navbar-background-color: var(--dd-surface);
+  --ifm-footer-background-color: var(--dd-surface-container);
+  --ifm-toc-border-color: var(--dd-outline-variant);
+  --ifm-button-border-radius: 8px;
+  --ifm-color-secondary: #dfe2e7;
+  --ifm-color-secondary-dark: #d1d5db;
+  --ifm-code-font-size: 95%;
+}
+
+[data-theme='dark'] {
+  --dd-surface: #111827;
+  --dd-surface-container: #1f2937;
+  --dd-on-surface: #f3f4f6;
+  --dd-on-surface-variant: #d1d5db;
+  --dd-outline-variant: #4b5563;
+
+  --ifm-color-primary: #60a5fa;
+  --ifm-color-primary-dark: #5694e1;
+  --ifm-color-primary-darker: #528cd4;
+  --ifm-color-primary-darkest: #4373af;
+  --ifm-color-primary-light: #70aefa;
+  --ifm-color-primary-lighter: #78b2fb;
+  --ifm-color-primary-lightest: #90c0fc;
+}
+
+/* The primary colour is light in dark mode, so text on primary buttons is dark */
+[data-theme='dark'] .button--primary {
+  --ifm-button-color: #111827;
+}
+
+.navbar {
+  box-shadow: none;
+  border-bottom: 1px solid var(--dd-outline-variant);
+}
+
+.footer {
+  color: var(--dd-on-surface-variant);
+}
+
+/* Screenshots in the guide are mostly white, so a border stops them blending into the page */
+.markdown img {
+  display: block;
+  margin-top: 0.75rem;
+  border: 1px solid var(--dd-outline-variant);
+  border-radius: 8px;
+}
+
+.navbar-download {
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+}

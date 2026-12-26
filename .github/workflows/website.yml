@@ -1,0 +1,87 @@
+# Builds the website in website/ and deploys it to GitHub Pages at https://demodeck.fraserglynn.co.uk
+# The releases page and download links are read from GitHub when the site is built, so it's also rebuilt after each release.
+name: Website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - website/**
+      - docs/images/**
+      - DemoDeck/Assets/**
+      - .github/workflows/website.yml
+
+  # Pull requests are built to check they work, but not deployed
+  pull_request:
+    paths:
+      - website/**
+      - docs/images/**
+      - DemoDeck/Assets/**
+      - .github/workflows/website.yml
+
+  # After release.yml has added the zip to a release, so the site can link to it.
+  # Waiting for it, rather than running when the release is published, means the zip is there to link to.
+  workflow_run:
+    workflows:
+      - Release
+    types:
+      - completed
+
+  # Run this by hand after editing or deleting a release, to update the releases page.
+  # A release trigger can't do it, as those runs are on the release's tag and Pages only deploys from main.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time, and a deploy that's started is allowed to finish
+concurrency:
+  group: website-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        env:
+          # Lets the releases plugin read releases without GitHub's limit for anonymous requests
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        if: github.event_name != 'pull_request'
+        with:
+          path: website/build
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
