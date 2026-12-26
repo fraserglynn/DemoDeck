@@ -383,11 +383,6 @@ namespace DemoDeck.Resources
             get { return ResourceManager.GetString("WebRuntimeMissing", resourceCulture); }
         }
 
-        public static string WelcomeMarkdown
-        {
-            get { return ResourceManager.GetString("WelcomeMarkdown", resourceCulture); }
-        }
-
         public static string EditingScreen
         {
             get { return ResourceManager.GetString("EditingScreen", resourceCulture); }

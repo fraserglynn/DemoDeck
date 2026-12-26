@@ -225,15 +225,6 @@
   <data name="WebRuntimeMissing" xml:space="preserve">
     <value>This web page can't be shown because the Microsoft Edge WebView2 Runtime isn't installed.</value>
   </data>
-  <data name="WelcomeMarkdown" xml:space="preserve">
-    <value># Welcome to DemoDeck
-
-Build your own screens from Markdown, web pages, images and videos. Anything except a web page can go to another screen when tapped.
-
-- **Ctrl+Shift+E** edits this screen. You can also add screens there, and open settings to manage them and change the colours and font
-- **Ctrl+Shift+Q** exits
-</value>
-  </data>
   <data name="EditingScreen" xml:space="preserve">
     <value>Screen</value>
   </data>
