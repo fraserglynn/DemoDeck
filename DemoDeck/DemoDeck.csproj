@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\demodeck.ico" />
+    <EmbeddedResource Include="StarterDeck\**" LogicalName="StarterDeck/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Web pages only scroll by touch when WPF uses pointer messages. -->

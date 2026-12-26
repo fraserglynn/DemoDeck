@@ -2,6 +2,7 @@ using DemoDeck.Helpers;
 using DemoDeck.Models;
 using DemoDeck.Resources;
 using System.IO;
+using System.Text;
 
 namespace DemoDeck.Services
 {
@@ -22,7 +23,7 @@ namespace DemoDeck.Services
             string path = Path.Combine(_folder, DeckFileName);
             if (File.Exists(path) == false)
             {
-                return CreateStarterDeck();
+                CreateStarterDeck();
             }
 
             Deck deck = JsonHelper.Deserialize<Deck>(File.ReadAllText(path));
@@ -39,7 +40,7 @@ namespace DemoDeck.Services
 
         public void Save(Deck deck)
         {
-            WriteFile(Path.Combine(_folder, DeckFileName), JsonHelper.Serialize(deck));
+            WriteFile(Path.Combine(_folder, DeckFileName), Encoding.UTF8.GetBytes(JsonHelper.Serialize(deck)));
         }
 
         public string ReadMarkdown(string file)
@@ -55,7 +56,7 @@ namespace DemoDeck.Services
         public void WriteMarkdown(string file, string text)
         {
             string path = GetFullPath(file) ?? throw new IOException(string.Format(Strings.FileOutsideDeck, file));
-            WriteFile(path, text);
+            WriteFile(path, Encoding.UTF8.GetBytes(text));
         }
 
         public string ImportMedia(string sourcePath)
@@ -88,24 +89,25 @@ namespace DemoDeck.Services
             return null;
         }
 
-        private Deck CreateStarterDeck()
+        // The deck file is written last, so a starter deck that wasn't finished is created again next time.
+        private void CreateStarterDeck()
         {
-            MarkdownSection welcome = new MarkdownSection { File = "markdown/welcome.md" };
-            Screen home = new Screen { Id = IdHelper.Create(), Title = Strings.HomeScreenTitle, Root = welcome };
-            Deck deck = new Deck { HomeScreenId = home.Id };
-            deck.Screens.Add(home);
-
-            WriteMarkdown(welcome.File, Strings.WelcomeMarkdown);
-            Save(deck);
-            return deck;
+            foreach (string file in StarterDeckHelper.GetFiles().OrderBy(f => f == DeckFileName))
+            {
+                string path = Path.Combine(_folder, file);
+                if (File.Exists(path) == false)
+                {
+                    WriteFile(path, StarterDeckHelper.Read(file));
+                }
+            }
         }
 
         // Writing to a temporary file first means a power cut can't leave a half-written deck.
-        private void WriteFile(string path, string text)
+        private void WriteFile(string path, byte[] content)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? _folder);
             string temporaryPath = path + ".tmp";
-            File.WriteAllText(temporaryPath, text);
+            File.WriteAllBytes(temporaryPath, content);
             File.Move(temporaryPath, path, true);
         }
     }

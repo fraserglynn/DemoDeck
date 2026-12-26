@@ -1,0 +1,270 @@
+{
+  "homeScreenId": "home",
+  "theme": {
+    "sectionGap": 16,
+    "sectionCornerRadius": 20
+  },
+  "screens": [
+    {
+      "id": "home",
+      "title": "Home",
+      "root": {
+        "type": "split",
+        "direction": "topBottom",
+        "ratio": 0.26,
+        "first": {
+          "type": "markdown",
+          "file": "markdown/welcome.md"
+        },
+        "second": {
+          "type": "split",
+          "direction": "topBottom",
+          "ratio": 0.5,
+          "first": {
+            "type": "split",
+            "direction": "leftRight",
+            "ratio": 0.25,
+            "first": {
+              "type": "empty",
+              "label": "Getting started",
+              "colour": "",
+              "tapScreenId": "getting-started"
+            },
+            "second": {
+              "type": "split",
+              "direction": "leftRight",
+              "ratio": 0.3333,
+              "first": {
+                "type": "empty",
+                "label": "Building a screen",
+                "colour": "",
+                "tapScreenId": "building"
+              },
+              "second": {
+                "type": "split",
+                "direction": "leftRight",
+                "ratio": 0.5,
+                "first": {
+                  "type": "empty",
+                  "label": "Linking screens",
+                  "colour": "",
+                  "tapScreenId": "linking"
+                },
+                "second": {
+                  "type": "empty",
+                  "label": "Settings",
+                  "colour": "",
+                  "tapScreenId": "settings"
+                }
+              }
+            }
+          },
+          "second": {
+            "type": "split",
+            "direction": "leftRight",
+            "ratio": 0.3333,
+            "first": {
+              "type": "empty",
+              "label": "Examples",
+              "colour": "#0F766E",
+              "tapScreenId": "examples"
+            },
+            "second": {
+              "type": "split",
+              "direction": "leftRight",
+              "ratio": 0.5,
+              "first": {
+                "type": "empty",
+                "label": "Releases",
+                "colour": "#7C3AED",
+                "tapScreenId": "releases"
+              },
+              "second": {
+                "type": "empty",
+                "label": "About",
+                "colour": "#B45309",
+                "tapScreenId": "about"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "root": {
+        "type": "split",
+        "direction": "leftRight",
+        "ratio": 0.5,
+        "first": {
+          "type": "markdown",
+          "file": "markdown/getting-started.md"
+        },
+        "second": {
+          "type": "markdown",
+          "file": "markdown/your-own-deck.md"
+        }
+      }
+    },
+    {
+      "id": "building",
+      "title": "Building a screen",
+      "root": {
+        "type": "split",
+        "direction": "leftRight",
+        "ratio": 0.4,
+        "first": {
+          "type": "markdown",
+          "file": "markdown/building.md"
+        },
+        "second": {
+          "type": "image",
+          "file": "media/editor.png",
+          "fill": false
+        }
+      }
+    },
+    {
+      "id": "linking",
+      "title": "Linking screens",
+      "root": {
+        "type": "split",
+        "direction": "leftRight",
+        "ratio": 0.6,
+        "first": {
+          "type": "markdown",
+          "file": "markdown/linking.md"
+        },
+        "second": {
+          "type": "image",
+          "file": "media/linking.png",
+          "fill": false
+        }
+      }
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "root": {
+        "type": "split",
+        "direction": "leftRight",
+        "ratio": 0.4,
+        "first": {
+          "type": "markdown",
+          "file": "markdown/settings.md"
+        },
+        "second": {
+          "type": "image",
+          "file": "media/settings.png",
+          "fill": false
+        }
+      }
+    },
+    {
+      "id": "examples",
+      "title": "Examples",
+      "root": {
+        "type": "split",
+        "direction": "leftRight",
+        "ratio": 0.5,
+        "first": {
+          "type": "split",
+          "direction": "topBottom",
+          "ratio": 0.5,
+          "first": {
+            "type": "markdown",
+            "file": "markdown/example.md"
+          },
+          "second": {
+            "type": "video",
+            "file": "media/video.mp4",
+            "label": "A video"
+          }
+        },
+        "second": {
+          "type": "split",
+          "direction": "topBottom",
+          "ratio": 0.5,
+          "first": {
+            "type": "image",
+            "file": "media/picture.png",
+            "fill": true,
+            "label": "A picture"
+          },
+          "second": {
+            "type": "web",
+            "url": "https://www.openstreetmap.org/export/embed.html?bbox=-0.18,51.48,-0.06,51.54&layer=mapnik",
+            "allowedSites": [
+              "openstreetmap.org"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "releases",
+      "title": "Releases",
+      "root": {
+        "type": "web",
+        "url": "https://github.com/fraserglynn/DemoDeck/releases",
+        "allowedSites": [
+          "github.com"
+        ]
+      }
+    },
+    {
+      "id": "about",
+      "title": "About",
+      "root": {
+        "type": "split",
+        "direction": "leftRight",
+        "ratio": 0.5,
+        "first": {
+          "type": "split",
+          "direction": "topBottom",
+          "ratio": 0.7,
+          "first": {
+            "type": "markdown",
+            "file": "markdown/about.md"
+          },
+          "second": {
+            "type": "split",
+            "direction": "leftRight",
+            "ratio": 0.5,
+            "first": {
+              "type": "empty",
+              "label": "DemoDeck on GitHub",
+              "colour": "#7C3AED",
+              "tapScreenId": "github"
+            },
+            "second": {
+              "type": "empty",
+              "label": "Releases",
+              "colour": "#0F766E",
+              "tapScreenId": "releases"
+            }
+          }
+        },
+        "second": {
+          "type": "web",
+          "url": "https://fraserglynn.co.uk",
+          "allowedSites": [
+            "fraserglynn.co.uk"
+          ]
+        }
+      }
+    },
+    {
+      "id": "github",
+      "title": "DemoDeck on GitHub",
+      "root": {
+        "type": "web",
+        "url": "https://github.com/fraserglynn/DemoDeck",
+        "allowedSites": [
+          "github.com"
+        ]
+      }
+    }
+  ]
+}

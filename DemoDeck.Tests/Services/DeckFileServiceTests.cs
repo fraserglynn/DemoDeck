@@ -19,9 +19,22 @@ namespace DemoDeck.Tests.Services
         {
             Deck deck = _deck.Files.Load();
 
-            MarkdownSection welcome = Assert.IsType<MarkdownSection>(Assert.Single(deck.Screens).Root);
-            Assert.Contains("DemoDeck", _deck.Files.ReadMarkdown(welcome.File));
-            Assert.True(File.Exists(Path.Combine(_deck.Folder, "deck.json")));
+            Assert.Equal("home", deck.HomeScreenId);
+            List<Section> sections = deck.Screens.SelectMany(s => GetSections(s.Root)).ToList();
+            foreach (Section section in sections)
+            {
+                AssertIsComplete(section, deck);
+            }
+        }
+
+        [Fact]
+        public void Load_KeepsFilesAlreadyInTheFolder()
+        {
+            _deck.Files.WriteMarkdown("markdown/welcome.md", "Mine");
+
+            _deck.Files.Load();
+
+            Assert.Equal("Mine", _deck.Files.ReadMarkdown("markdown/welcome.md"));
         }
 
         [Fact]
@@ -98,6 +111,31 @@ namespace DemoDeck.Tests.Services
             Assert.Equal("media/photo.png", first);
             Assert.NotEqual(first, second);
             Assert.True(File.Exists(_deck.Files.GetFullPath(second)));
+        }
+
+        private void AssertIsComplete(Section section, Deck deck)
+        {
+            switch (section)
+            {
+                case MarkdownSection markdown:
+                    Assert.NotEmpty(_deck.Files.ReadMarkdown(markdown.File));
+                    break;
+                case ImageSection image:
+                    Assert.True(File.Exists(_deck.Files.GetFullPath(image.File)), image.File);
+                    break;
+                case VideoSection video:
+                    Assert.True(File.Exists(_deck.Files.GetFullPath(video.File)), video.File);
+                    break;
+            }
+            if (section is TileSection { TapScreenId.Length: > 0 } tile)
+            {
+                Assert.Contains(deck.Screens, s => s.Id == tile.TapScreenId);
+            }
+        }
+
+        private static IEnumerable<Section> GetSections(Section section)
+        {
+            return section is SplitSection split ? GetSections(split.First).Concat(GetSections(split.Second)) : new Section[] { section };
         }
     }
 }
