@@ -1,0 +1,46 @@
+# Builds DemoDeck and adds it to a GitHub release once the release is published.
+# Release Drafter keeps a draft of the next release up to date as pull requests are merged (see release-drafter.yml),
+# so releasing is: open the draft on GitHub, edit the notes if you want to, and click Publish.
+name: Release
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Test
+        run: dotnet test DemoDeck.slnx --configuration Release
+
+      # v1.2.0 becomes 1.2.0
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = $env:TAG.TrimStart("v")
+          dotnet publish DemoDeck/DemoDeck.csproj -p:PublishProfile=FolderProfile -p:Version=$version -o publish
+
+      # The exe has everything it needs inside it, so it's the only file in the zip
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path publish/DemoDeck.exe -DestinationPath "DemoDeck-$env:TAG.zip"
+
+      - name: Upload to the release
+        shell: pwsh
+        run: gh release upload $env:TAG "DemoDeck-$env:TAG.zip"
