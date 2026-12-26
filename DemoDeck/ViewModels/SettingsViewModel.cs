@@ -24,12 +24,12 @@ namespace DemoDeck.ViewModels
 
         public ICommand AddScreen => new RelayCommand(CreateScreen);
 
-        public SettingsViewModel(DeckStore deckStore, IDeckSaveService deckSaveService, IDialogService dialogService, IUpdateService updateService) : base(dialogService)
+        public SettingsViewModel(DeckStore deckStore, IDeckSaveService deckSaveService, IDialogService dialogService, UpdateViewModel updates) : base(dialogService)
         {
             _deckStore = deckStore;
             _deckSaveService = deckSaveService;
             _dialogService = dialogService;
-            Updates = new UpdateViewModel(updateService);
+            Updates = updates;
 
             Deck deck = deckStore.Deck;
             Theme = new ThemeViewModel(deck.Theme);

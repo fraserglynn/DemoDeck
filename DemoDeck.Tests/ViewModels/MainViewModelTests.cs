@@ -1,9 +1,11 @@
 using DemoDeck.Models;
+using DemoDeck.Resources;
 using DemoDeck.Services;
 using DemoDeck.Tests.Helpers;
 using DemoDeck.ViewModels;
 using DemoDeck.ViewModels.Sections;
 using System.IO;
+using System.Net.Http;
 
 namespace DemoDeck.Tests.ViewModels
 {
@@ -93,6 +95,72 @@ namespace DemoDeck.Tests.ViewModels
             Assert.Equal(1, requests);
             Assert.True(main.CanClose());
             Assert.Equal(2, _deck.Dialogs.ConfirmCount);
+        }
+
+        [Fact]
+        public async Task StartUpCheck_ShowsTheDownloadInSettings()
+        {
+            _deck.Updates.Update = new AppUpdate { Version = "1.1.0" };
+            _deck.Updates.PendingDownload = new TaskCompletionSource();
+            MainViewModel main = _deck.CreateMain();
+            int requests = 0;
+            main.CloseRequested += (_, _) => requests++;
+
+            Task check = main.CheckForUpdateAsync();
+            Assert.Equal(1, _deck.Dialogs.ConfirmCount);
+            Assert.NotNull(main.Settings);
+            Assert.True(main.Settings.Updates.IsBusy);
+            Assert.Equal(string.Format(Strings.UpdateDownloading, 0), main.Settings.Updates.Status);
+
+            _deck.Updates.PendingDownload.SetResult();
+            await check;
+            Assert.Equal(1, _deck.Updates.InstallCount);
+            Assert.Equal(1, requests);
+        }
+
+        [Fact]
+        public async Task StartUpCheck_CarriesOnIfTheAnswerIsNo()
+        {
+            _deck.Updates.Update = new AppUpdate { Version = "1.1.0" };
+            _deck.Dialogs.ConfirmAnswer = false;
+            MainViewModel main = _deck.CreateMain();
+
+            await main.CheckForUpdateAsync();
+
+            Assert.Equal(1, _deck.Dialogs.ConfirmCount);
+            AssertIsPresentingWithoutUpdating(main);
+        }
+
+        [Fact]
+        public async Task StartUpCheck_OnlyAsksIfThereIsAnUpdate()
+        {
+            MainViewModel main = _deck.CreateMain();
+            await main.CheckForUpdateAsync();
+
+            _deck.Updates.Error = new HttpRequestException();
+            await main.CheckForUpdateAsync();
+
+            _deck.Updates.Error = null;
+            _deck.Updates.Update = new AppUpdate { Version = "1.1.0" };
+            _deck.Updates.CanUpdate = false;
+            await main.CheckForUpdateAsync();
+
+            Assert.Equal(0, _deck.Dialogs.ConfirmCount);
+            Assert.Empty(_deck.Dialogs.Errors);
+            AssertIsPresentingWithoutUpdating(main);
+        }
+
+        [Fact]
+        public async Task StartUpCheck_DoesNotInterruptEditing()
+        {
+            _deck.Updates.Update = new AppUpdate { Version = "1.1.0" };
+            MainViewModel main = _deck.CreateMain();
+            ScreenEditorViewModel editor = OpenEditor(main);
+
+            await main.CheckForUpdateAsync();
+
+            Assert.Equal(0, _deck.Dialogs.ConfirmCount);
+            Assert.Same(editor, main.Editor);
         }
 
         [Fact]
@@ -371,6 +439,13 @@ namespace DemoDeck.Tests.ViewModels
             ImageContentViewModel image = Assert.IsType<ImageContentViewModel>(GetSelected(GetEditor(main)).Content);
             await image.ChooseFileAsync();
             return Assert.IsType<string>(_deck.Files.GetFullPath(image.File));
+        }
+
+        private void AssertIsPresentingWithoutUpdating(MainViewModel main)
+        {
+            Assert.True(main.IsPresenting);
+            Assert.True(_deck.Kiosk.IsLocked);
+            Assert.Equal(0, _deck.Updates.DownloadCount);
         }
 
         // Unused files are deleted in the background.

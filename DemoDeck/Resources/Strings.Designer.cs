@@ -503,6 +503,11 @@ namespace DemoDeck.Resources
             get { return ResourceManager.GetString("UpdateAvailable", resourceCulture); }
         }
 
+        public static string UpdateAsk
+        {
+            get { return ResourceManager.GetString("UpdateAsk", resourceCulture); }
+        }
+
         public static string UpdateDownloading
         {
             get { return ResourceManager.GetString("UpdateDownloading", resourceCulture); }

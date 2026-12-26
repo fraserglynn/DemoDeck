@@ -12,7 +12,7 @@ Download the zip from the [latest release](https://github.com/FraserGlynn/DemoDe
 
 DemoDeck needs 64-bit Windows 10 (version 1809) or later. Web pages also need the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which is already part of Windows 11.
 
-To update, open settings and press **Check for updates**.
+If there's an internet connection, DemoDeck looks for updates when it starts and asks before updating. You can also open settings and press **Check for updates**.
 
 ## Using DemoDeck
 

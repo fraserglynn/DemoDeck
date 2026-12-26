@@ -19,6 +19,7 @@ namespace DemoDeck.ViewModels
         public event EventHandler? ReadyToInstall;
 
         public string Version => string.Format(Strings.UpdateVersion, _updateService.CurrentVersion);
+        public string NewVersion => _update == null ? string.Empty : _update.Version;
 
         public string Status
         {

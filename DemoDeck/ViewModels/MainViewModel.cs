@@ -68,6 +68,24 @@ namespace DemoDeck.ViewModels
             _kioskService.Lock();
         }
 
+        public async Task CheckForUpdateAsync()
+        {
+            if (_updateService.CanUpdate == false)
+            {
+                return;
+            }
+
+            // Says nothing if the check fails, because there may be no internet connection.
+            UpdateViewModel updates = new UpdateViewModel(_updateService);
+            await updates.CheckAsync();
+
+            if (updates.IsUpdateAvailable && IsPresenting && _dialogService.Confirm(string.Format(Strings.UpdateAsk, updates.NewVersion)))
+            {
+                OpenSettings(updates);
+                await updates.UpdateAsync();
+            }
+        }
+
         public bool CanClose()
         {
             return _isInstallingUpdate || EditMode == null || EditMode.CanDiscard();
@@ -103,11 +121,11 @@ namespace DemoDeck.ViewModels
             }
         }
 
-        private void OpenSettings()
+        private void OpenSettings(UpdateViewModel updates)
         {
-            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckSaveService, _dialogService, _updateService);
+            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckSaveService, _dialogService, updates);
             settings.Closed += Settings_Closed;
-            settings.Updates.ReadyToInstall += Updates_ReadyToInstall;
+            updates.ReadyToInstall += Updates_ReadyToInstall;
             EditMode = settings;
         }
 
@@ -144,7 +162,7 @@ namespace DemoDeck.ViewModels
             _deckSaveService.RemoveUnusedFilesAsync();
             if (editor?.IsSettingsRequested == true)
             {
-                OpenSettings();
+                OpenSettings(new UpdateViewModel(_updateService));
             }
         }
 
