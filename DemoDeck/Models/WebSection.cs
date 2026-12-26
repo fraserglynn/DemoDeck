@@ -6,5 +6,7 @@ namespace DemoDeck.Models
         public List<string> AllowedSites { get; set; } = new List<string>();
         public string Camera { get; set; } = string.Empty;
         public string Microphone { get; set; } = string.Empty;
+        public bool ShareSiteData { get; set; }
+        public Guid ProfileId { get; set; }
     }
 }

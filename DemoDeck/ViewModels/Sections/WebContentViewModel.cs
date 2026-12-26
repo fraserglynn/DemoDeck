@@ -9,6 +9,7 @@ namespace DemoDeck.ViewModels.Sections
     public class WebContentViewModel : SectionContentViewModel
     {
         private readonly IWebEnvironmentService _webEnvironmentService;
+        private readonly Guid _profileId;
 
         public override SectionType Type => SectionType.Web;
 
@@ -27,6 +28,15 @@ namespace DemoDeck.ViewModels.Sections
             set => Set(value);
         }
 
+        public bool ShareSiteData
+        {
+            get => Get(false);
+            set => Set(value);
+        }
+
+        // Cookies and site data belong to a browser profile. Sections that share them use the browser's main one, which has no name.
+        public string? ProfileName => ShareSiteData ? null : _profileId.ToString();
+
         public CaptureDeviceViewModel Camera { get; }
         public CaptureDeviceViewModel Microphone { get; }
 
@@ -35,8 +45,10 @@ namespace DemoDeck.ViewModels.Sections
         public WebContentViewModel(WebSection section, IWebEnvironmentService webEnvironmentService, ICaptureDeviceService captureDeviceService)
         {
             _webEnvironmentService = webEnvironmentService;
+            _profileId = section.ProfileId == Guid.Empty ? Guid.NewGuid() : section.ProfileId;
             Url = section.Url;
             AllowedSites = string.Join(Environment.NewLine, section.AllowedSites);
+            ShareSiteData = section.ShareSiteData;
             Camera = new CaptureDeviceViewModel(Strings.Camera, Strings.CameraAllow, section.Camera, captureDeviceService.GetCamerasAsync);
             Camera.PropertyChanged += (_, e) => NotifyDeviceChanged(nameof(Camera), e.PropertyName);
             Microphone = new CaptureDeviceViewModel(Strings.Microphone, Strings.MicrophoneAllow, section.Microphone, captureDeviceService.GetMicrophonesAsync);
@@ -68,7 +80,15 @@ namespace DemoDeck.ViewModels.Sections
 
         public override Section ToModel()
         {
-            return new WebSection { Url = Url.Trim(), AllowedSites = GetAllowedSites(), Camera = Camera.Value, Microphone = Microphone.Value };
+            return new WebSection
+            {
+                Url = Url.Trim(),
+                AllowedSites = GetAllowedSites(),
+                Camera = Camera.Value,
+                Microphone = Microphone.Value,
+                ShareSiteData = ShareSiteData,
+                ProfileId = _profileId
+            };
         }
 
         private void NotifyDeviceChanged(string device, string? change)

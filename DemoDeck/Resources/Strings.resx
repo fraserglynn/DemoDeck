@@ -248,9 +248,6 @@ Choose No to discard them, or Cancel to stay here.</value>
   <data name="SectionColourHint" xml:space="preserve">
     <value>Leave empty to use the accent colour if this goes to another screen, or the section background if not.</value>
   </data>
-  <data name="WebTapHint" xml:space="preserve">
-    <value>Web pages handle their own taps, so they can't go to another screen.</value>
-  </data>
   <data name="TapDoNothing" xml:space="preserve">
     <value>Do nothing</value>
   </data>
@@ -365,5 +362,11 @@ DemoDeck will restart when the download finishes.</value>
   </data>
   <data name="DeviceNoneFound" xml:space="preserve">
     <value>Nothing is connected.</value>
+  </data>
+  <data name="ShareSiteData" xml:space="preserve">
+    <value>Share cookies and site data</value>
+  </data>
+  <data name="ShareSiteDataHint" xml:space="preserve">
+    <value>Signing in to a website here also signs in other web pages that have this ticked.</value>
   </data>
 </root>

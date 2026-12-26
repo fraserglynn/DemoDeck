@@ -36,6 +36,7 @@ namespace DemoDeck.Services
             {
                 deck.HomeScreenId = deck.Screens[0].Id;
             }
+            AddMissingProfiles(deck);
 
             foreach (string file in FindUsedFiles(deck) ?? new HashSet<string>())
             {
@@ -178,6 +179,33 @@ namespace DemoDeck.Services
         private bool IsMediaOrMarkdown(string path)
         {
             return IsInside(Path.Combine(_folder, DeckFolders.Media), path) || IsInside(Path.Combine(_folder, DeckFolders.Markdown), path);
+        }
+
+        // Decks from earlier versions have no profiles, and web sections copied by hand would share one.
+        private void AddMissingProfiles(Deck deck)
+        {
+            HashSet<Guid> usedProfiles = new HashSet<Guid> { Guid.Empty };
+            bool isChanged = false;
+            foreach (WebSection section in deck.Screens.SelectMany(s => SectionHelper.GetAll(s.Root)).OfType<WebSection>())
+            {
+                if (usedProfiles.Add(section.ProfileId) == false)
+                {
+                    section.ProfileId = Guid.NewGuid();
+                    isChanged = true;
+                }
+            }
+
+            if (isChanged)
+            {
+                try
+                {
+                    Save(deck);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    // The deck still works without saving them, but websites won't remember visitors after a restart.
+                }
+            }
         }
 
         // The deck file is written last, so a starter deck that wasn't finished is created again next time.

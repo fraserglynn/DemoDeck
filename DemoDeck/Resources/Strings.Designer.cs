@@ -418,11 +418,6 @@ namespace DemoDeck.Resources
             get { return ResourceManager.GetString("SectionColourHint", resourceCulture); }
         }
 
-        public static string WebTapHint
-        {
-            get { return ResourceManager.GetString("WebTapHint", resourceCulture); }
-        }
-
         public static string TapDoNothing
         {
             get { return ResourceManager.GetString("TapDoNothing", resourceCulture); }
@@ -596,6 +591,16 @@ namespace DemoDeck.Resources
         public static string DeviceNoneFound
         {
             get { return ResourceManager.GetString("DeviceNoneFound", resourceCulture); }
+        }
+
+        public static string ShareSiteData
+        {
+            get { return ResourceManager.GetString("ShareSiteData", resourceCulture); }
+        }
+
+        public static string ShareSiteDataHint
+        {
+            get { return ResourceManager.GetString("ShareSiteDataHint", resourceCulture); }
         }
     }
 }
