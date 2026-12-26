@@ -73,7 +73,7 @@ namespace DemoDeck.Tests.ViewModels
 
         private SettingsViewModel CreateSettings()
         {
-            return new SettingsViewModel(_deck.Store, _deck.Saver, _deck.Dialogs, _deck.Updates);
+            return new SettingsViewModel(_deck.Store, _deck.Saver, _deck.Dialogs, new UpdateViewModel(_deck.Updates));
         }
     }
 }

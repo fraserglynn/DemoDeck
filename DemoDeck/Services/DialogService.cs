@@ -18,7 +18,8 @@ namespace DemoDeck.Services
 
         public bool Confirm(string message)
         {
-            return MessageBox.Show(message, Strings.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            // Without an owner, it could open behind the main window, which stays on top.
+            return MessageBox.Show(Application.Current.MainWindow, message, Strings.AppName, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
         }
 
         public bool? AskToSave(string message)

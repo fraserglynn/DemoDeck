@@ -6,4 +6,4 @@ Press **Ctrl+Shift+E**, then **Settings**.
 - **Appearance**: change the colours, font, spacing and corners on every screen
 - **Updates**: press **Check for updates** to look for a newer version
 
-DemoDeck only looks for updates when you ask it to. Updating doesn't change your screens.
+DemoDeck also looks for updates when it starts, and asks before updating. Updating doesn't change your screens.

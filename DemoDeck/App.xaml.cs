@@ -81,7 +81,7 @@ namespace DemoDeck
             MainWindow.Show();
             _serviceProvider.GetRequiredService<HomeButton>().Attach(MainWindow);
             _hasStarted = true;
-            Task.Run(() => UpdateInstallHelper.CleanUp(_exePath));
+            CheckForUpdate();
         }
 
         protected override void OnExit(ExitEventArgs e)
@@ -95,6 +95,13 @@ namespace DemoDeck
                 disposable.Dispose();
             }
             base.OnExit(e);
+        }
+
+        // Cleaning up first stops it deleting an update that's being downloaded.
+        private async void CheckForUpdate()
+        {
+            await Task.Run(() => UpdateInstallHelper.CleanUp(_exePath));
+            await _serviceProvider.GetRequiredService<MainViewModel>().CheckForUpdateAsync();
         }
 
         // Carrying on after an error keeps visitors in DemoDeck, where closing would leave them at the desktop.
