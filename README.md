@@ -23,7 +23,7 @@ DemoDeck fills the screen and stays on top, so visitors stay in your screens. St
 | Ctrl+Shift+E | Opens the edit screen, where you'll also find settings |
 | Ctrl+Shift+Q | Exits DemoDeck |
 
-Your screens are saved in the `deck` folder next to `DemoDeck.exe`. Copy both to another computer to use the same screens there. When you stop using a picture, video or piece of text, its file is deleted from this folder, so keep your originals somewhere else.
+Your screens are saved in the `deck` folder next to `DemoDeck.exe`. Copy both to another computer to use the same screens there.
 
 Web pages can't download or upload files, print, or use the camera, microphone or location.
 
