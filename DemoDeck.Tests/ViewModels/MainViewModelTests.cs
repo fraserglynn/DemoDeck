@@ -68,6 +68,31 @@ namespace DemoDeck.Tests.ViewModels
         }
 
         [Fact]
+        public async Task Updating_AsksAboutUnsavedChangesOnce()
+        {
+            _deck.Updates.Update = new AppUpdate { Version = "1.1.0" };
+            MainViewModel main = _deck.CreateMain();
+            int requests = 0;
+            main.CloseRequested += (_, _) => requests++;
+            OpenEditor(main).OpenSettings.Execute(null);
+            SettingsViewModel settings = Assert.IsType<SettingsViewModel>(main.Settings);
+            settings.Screens[0].Title = "Changed";
+            await settings.Updates.CheckAsync();
+
+            _deck.Dialogs.ConfirmAnswer = false;
+            await settings.Updates.UpdateAsync();
+            Assert.Equal(0, _deck.Updates.InstallCount);
+            Assert.Equal(0, requests);
+
+            _deck.Dialogs.ConfirmAnswer = true;
+            await settings.Updates.UpdateAsync();
+            Assert.Equal(1, _deck.Updates.InstallCount);
+            Assert.Equal(1, requests);
+            Assert.True(main.CanClose());
+            Assert.Equal(2, _deck.Dialogs.ConfirmCount);
+        }
+
+        [Fact]
         public void Exiting_AsksAboutUnsavedChanges()
         {
             MainViewModel main = _deck.CreateMain();

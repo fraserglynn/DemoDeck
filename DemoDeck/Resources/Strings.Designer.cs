@@ -472,5 +472,80 @@ namespace DemoDeck.Resources
         {
             get { return ResourceManager.GetString("Exit", resourceCulture); }
         }
+
+        public static string Updates
+        {
+            get { return ResourceManager.GetString("Updates", resourceCulture); }
+        }
+
+        public static string UpdateVersion
+        {
+            get { return ResourceManager.GetString("UpdateVersion", resourceCulture); }
+        }
+
+        public static string UpdateCheck
+        {
+            get { return ResourceManager.GetString("UpdateCheck", resourceCulture); }
+        }
+
+        public static string UpdateInstall
+        {
+            get { return ResourceManager.GetString("UpdateInstall", resourceCulture); }
+        }
+
+        public static string UpdateChecking
+        {
+            get { return ResourceManager.GetString("UpdateChecking", resourceCulture); }
+        }
+
+        public static string UpdateNone
+        {
+            get { return ResourceManager.GetString("UpdateNone", resourceCulture); }
+        }
+
+        public static string UpdateAvailable
+        {
+            get { return ResourceManager.GetString("UpdateAvailable", resourceCulture); }
+        }
+
+        public static string UpdateDownloading
+        {
+            get { return ResourceManager.GetString("UpdateDownloading", resourceCulture); }
+        }
+
+        public static string UpdateReady
+        {
+            get { return ResourceManager.GetString("UpdateReady", resourceCulture); }
+        }
+
+        public static string UpdateCheckFailed
+        {
+            get { return ResourceManager.GetString("UpdateCheckFailed", resourceCulture); }
+        }
+
+        public static string UpdateDownloadFailed
+        {
+            get { return ResourceManager.GetString("UpdateDownloadFailed", resourceCulture); }
+        }
+
+        public static string UpdateDamaged
+        {
+            get { return ResourceManager.GetString("UpdateDamaged", resourceCulture); }
+        }
+
+        public static string UpdateFolderReadOnly
+        {
+            get { return ResourceManager.GetString("UpdateFolderReadOnly", resourceCulture); }
+        }
+
+        public static string UpdateInstallFailed
+        {
+            get { return ResourceManager.GetString("UpdateInstallFailed", resourceCulture); }
+        }
+
+        public static string UpdateDevelopmentBuild
+        {
+            get { return ResourceManager.GetString("UpdateDevelopmentBuild", resourceCulture); }
+        }
     }
 }

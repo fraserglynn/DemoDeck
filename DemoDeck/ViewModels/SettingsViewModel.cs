@@ -32,6 +32,7 @@ namespace DemoDeck.ViewModels
         public List<double> TextSizes { get; } = new List<double> { 16, 20, 24, 28, 32, 40, 48, 60, 72 };
         public List<Option<HomeButtonPosition>> HomeButtonPositions { get; } = CreateHomeButtonPositions();
         public ObservableCollection<ScreenItemViewModel> Screens { get; } = new ObservableCollection<ScreenItemViewModel>();
+        public UpdateViewModel Updates { get; }
 
         public string FontFamily
         {
@@ -79,11 +80,12 @@ namespace DemoDeck.ViewModels
         public ICommand Save => new RelayCommand(() => SaveSettings());
         public ICommand Cancel => new RelayCommand(CancelChanges);
 
-        public SettingsViewModel(DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService)
+        public SettingsViewModel(DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, IUpdateService updateService)
         {
             _deckStore = deckStore;
             _deckFileService = deckFileService;
             _dialogService = dialogService;
+            Updates = new UpdateViewModel(updateService);
 
             Deck deck = deckStore.Deck;
             Background = new ThemeColourViewModel(Strings.ColourBackground, deck.Theme.Background);

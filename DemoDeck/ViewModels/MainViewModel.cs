@@ -1,8 +1,11 @@
 using DemoDeck.Helpers;
 using DemoDeck.Models;
+using DemoDeck.Resources;
 using DemoDeck.Services;
 using DemoDeck.Stores;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.IO;
 using System.Windows.Input;
 
 namespace DemoDeck.ViewModels
@@ -16,6 +19,8 @@ namespace DemoDeck.ViewModels
         private readonly INavigationService _navigationService;
         private readonly ISectionViewModelFactory _sectionFactory;
         private readonly IThemeService _themeService;
+        private readonly IUpdateService _updateService;
+        private bool _isInstallingUpdate;
 
         public event EventHandler? CloseRequested;
 
@@ -49,7 +54,7 @@ namespace DemoDeck.ViewModels
         public ICommand GoHome => new RelayCommand(_navigationService.GoHome);
         public ICommand Exit => new RelayCommand(RequestClose);
 
-        public MainViewModel(DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, IKioskService kioskService, INavigationService navigationService, ISectionViewModelFactory sectionFactory, IThemeService themeService)
+        public MainViewModel(DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, IKioskService kioskService, INavigationService navigationService, ISectionViewModelFactory sectionFactory, IThemeService themeService, IUpdateService updateService)
         {
             _deckStore = deckStore;
             _deckFileService = deckFileService;
@@ -58,6 +63,7 @@ namespace DemoDeck.ViewModels
             _navigationService = navigationService;
             _sectionFactory = sectionFactory;
             _themeService = themeService;
+            _updateService = updateService;
 
             _navigationService.CurrentScreenChanged += NavigationService_CurrentScreenChanged;
             _kioskService.ShortcutPressed += KioskService_ShortcutPressed;
@@ -72,7 +78,7 @@ namespace DemoDeck.ViewModels
 
         public bool CanClose()
         {
-            return (Editor == null || Editor.CanDiscard()) && (Settings == null || Settings.CanDiscard());
+            return _isInstallingUpdate || ((Editor == null || Editor.CanDiscard()) && (Settings == null || Settings.CanDiscard()));
         }
 
         private void KioskService_ShortcutPressed(object? sender, KioskShortcut shortcut)
@@ -107,8 +113,9 @@ namespace DemoDeck.ViewModels
 
         private void OpenSettings()
         {
-            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckFileService, _dialogService);
+            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckFileService, _dialogService, _updateService);
             settings.Closed += Settings_Closed;
+            settings.Updates.ReadyToInstall += Updates_ReadyToInstall;
             Settings = settings;
         }
 
@@ -148,6 +155,7 @@ namespace DemoDeck.ViewModels
         private void Settings_Closed(object? sender, EventArgs e)
         {
             string? screenToEdit = Settings?.ScreenToEdit;
+            Settings?.Updates.Cancel();
 
             _themeService.Apply(_deckStore.Deck.Theme);
             CloseScreens(s => _deckStore.Deck.Screens.Any(screen => screen.Id == s.Id) == false);
@@ -163,6 +171,27 @@ namespace DemoDeck.ViewModels
                 _navigationService.GoTo(screenToEdit);
             }
             OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<UnsavedScreen>());
+        }
+
+        private void Updates_ReadyToInstall(object? sender, EventArgs e)
+        {
+            if (CanClose() == false)
+            {
+                return;
+            }
+
+            try
+            {
+                _updateService.Install();
+            }
+            catch (Exception exception) when (exception is Win32Exception or IOException)
+            {
+                _dialogService.ShowError(string.Format(Strings.UpdateInstallFailed, exception.Message));
+                return;
+            }
+
+            _isInstallingUpdate = true;
+            RequestClose();
         }
 
         private void NavigationService_CurrentScreenChanged(object? sender, EventArgs e)

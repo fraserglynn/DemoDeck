@@ -15,6 +15,7 @@ namespace DemoDeck.Tests.Helpers
         public TestDialogService Dialogs { get; } = new TestDialogService();
         public TestKioskService Kiosk { get; } = new TestKioskService();
         public TestThemeService Theme { get; } = new TestThemeService();
+        public TestUpdateService Updates { get; } = new TestUpdateService();
         public NavigationService Navigation { get; }
         public SectionViewModelFactory SectionFactory { get; }
 
@@ -37,7 +38,7 @@ namespace DemoDeck.Tests.Helpers
 
         public MainViewModel CreateMain()
         {
-            MainViewModel main = new MainViewModel(Store, Files, Dialogs, Kiosk, Navigation, SectionFactory, Theme);
+            MainViewModel main = new MainViewModel(Store, Files, Dialogs, Kiosk, Navigation, SectionFactory, Theme, Updates);
             main.Start();
             return main;
         }
