@@ -13,6 +13,7 @@ namespace DemoDeck.Tests.Helpers
         public DeckStore Store { get; } = new DeckStore();
         public DeckFileService Files { get; }
         public DeckSaveService Saver { get; }
+        public TestCaptureDeviceService Devices { get; } = new TestCaptureDeviceService();
         public TestDialogService Dialogs { get; } = new TestDialogService();
         public TestKioskService Kiosk { get; } = new TestKioskService();
         public TestThemeService Theme { get; } = new TestThemeService();
@@ -25,7 +26,7 @@ namespace DemoDeck.Tests.Helpers
             Files = new DeckFileService(Folder);
             Saver = new DeckSaveService(Store, Files, Dialogs);
             Navigation = new NavigationService(Store);
-            SectionFactory = new SectionViewModelFactory(Files, Dialogs, new MarkdownRenderer(Files), Navigation, new WebEnvironmentService());
+            SectionFactory = new SectionViewModelFactory(Devices, Files, Dialogs, new MarkdownRenderer(Files), Navigation, new WebEnvironmentService());
 
             Store.Deck.Screens.Add(new Screen { Id = "home", Title = "Home" });
             Store.Deck.Screens.Add(new Screen { Id = "product", Title = "Product", Root = new WebSection { Url = "example.com" } });

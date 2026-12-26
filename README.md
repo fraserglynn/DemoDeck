@@ -25,7 +25,7 @@ DemoDeck fills the screen and stays on top, so visitors stay in your screens. St
 
 Your screens are saved in the `deck` folder next to `DemoDeck.exe`. Copy both to another computer to use the same screens there.
 
-Web pages can't download or upload files, print, or use the camera, microphone or location.
+Web pages can't download or upload files, print, or use your location. They can only use a camera or microphone if you choose one for that section, and both are off to begin with.
 
 If something goes wrong while visitors are using it, DemoDeck keeps running and saves the details in `DemoDeck.log`, next to `DemoDeck.exe`.
 

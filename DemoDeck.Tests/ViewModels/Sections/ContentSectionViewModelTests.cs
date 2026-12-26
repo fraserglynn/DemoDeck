@@ -49,7 +49,7 @@ namespace DemoDeck.Tests.ViewModels.Sections
             _deck.Navigation.GoHome();
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
             Assert.NotNull(editor.Layout.SelectedSection);
-            editor.Layout.SelectedSection.TapScreenId = "product";
+            editor.Layout.SelectedSection.TapTarget.Value = "product";
 
             editor.Layout.SelectedSection.Tap.Execute(null);
 
@@ -62,7 +62,7 @@ namespace DemoDeck.Tests.ViewModels.Sections
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
             Assert.NotNull(editor.Layout.SelectedSection);
             editor.Layout.SelectedSection.Label = "Pricing";
-            editor.Layout.SelectedSection.TapScreenId = "product";
+            editor.Layout.SelectedSection.TapTarget.Value = "product";
 
             editor.Layout.SelectedType = SectionType.Video;
 
@@ -76,18 +76,18 @@ namespace DemoDeck.Tests.ViewModels.Sections
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
             Assert.NotNull(editor.Layout.SelectedSection);
-            Assert.True(editor.Layout.SelectedSection.DoesNothing);
-            editor.Layout.SelectedSection.GoesToScreen = true;
+            Assert.True(editor.Layout.SelectedSection.TapTarget.IsOff);
+            editor.Layout.SelectedSection.TapTarget.IsOn = true;
             Assert.False(editor.IsChanged);
-            editor.Layout.SelectedSection.TapScreenId = "product";
+            editor.Layout.SelectedSection.TapTarget.Value = "product";
 
-            editor.Layout.SelectedSection.DoesNothing = true;
-            Assert.False(editor.Layout.SelectedSection.GoesToScreen);
-            Assert.Equal("", editor.Layout.SelectedSection.TapScreenId);
+            editor.Layout.SelectedSection.TapTarget.IsOff = true;
+            Assert.False(editor.Layout.SelectedSection.TapTarget.IsOn);
+            Assert.Equal("", editor.Layout.SelectedSection.TapTarget.Value);
 
             editor.Undo.Execute(null);
-            Assert.True(editor.Layout.SelectedSection.GoesToScreen);
-            Assert.Equal("product", editor.Layout.SelectedSection.TapScreenId);
+            Assert.True(editor.Layout.SelectedSection.TapTarget.IsOn);
+            Assert.Equal("product", editor.Layout.SelectedSection.TapTarget.Value);
         }
 
         [Fact]
@@ -95,10 +95,10 @@ namespace DemoDeck.Tests.ViewModels.Sections
         {
             ContentSectionViewModel section = Create(new ImageSection { TapScreenId = "product" });
 
-            section.GoesToScreen = false;
+            section.TapTarget.IsOn = false;
 
-            Assert.True(section.GoesToScreen);
-            Assert.Equal("product", section.TapScreenId);
+            Assert.True(section.TapTarget.IsOn);
+            Assert.Equal("product", section.TapTarget.Value);
         }
 
         [Fact]
@@ -106,7 +106,7 @@ namespace DemoDeck.Tests.ViewModels.Sections
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
             Assert.NotNull(editor.Layout.SelectedSection);
-            editor.Layout.SelectedSection.TapScreenId = "product";
+            editor.Layout.SelectedSection.TapTarget.Value = "product";
 
             editor.Layout.SelectedType = SectionType.Web;
 

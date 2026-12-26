@@ -340,4 +340,25 @@ Choose No to discard them, or Cancel to stay here.</value>
 
 {0}</value>
   </data>
+  <data name="Camera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="CameraAllow" xml:space="preserve">
+    <value>Use this camera</value>
+  </data>
+  <data name="Microphone" xml:space="preserve">
+    <value>Microphone</value>
+  </data>
+  <data name="MicrophoneAllow" xml:space="preserve">
+    <value>Use this microphone</value>
+  </data>
+  <data name="DeviceDoNotAllow" xml:space="preserve">
+    <value>Don't allow</value>
+  </data>
+  <data name="DeviceNotConnected" xml:space="preserve">
+    <value>The one you chose isn't connected.</value>
+  </data>
+  <data name="DeviceNoneFound" xml:space="preserve">
+    <value>Nothing is connected.</value>
+  </data>
 </root>

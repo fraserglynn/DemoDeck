@@ -17,6 +17,7 @@ namespace DemoDeck
     public partial class App : Application
     {
         private const int ExitCleanUpTime = 2000;
+        private const int OtherCopyClosingTime = 5000;
 
         private readonly IServiceProvider _serviceProvider;
         private readonly string _exePath = Environment.ProcessPath ?? string.Empty;
@@ -35,6 +36,7 @@ namespace DemoDeck
             string deckFolder = Path.Combine(AppContext.BaseDirectory, "deck");
             string errorLogPath = Path.Combine(AppContext.BaseDirectory, "DemoDeck.log");
 
+            services.AddSingleton<ICaptureDeviceService, CaptureDeviceService>();
             services.AddSingleton<IDeckFileService>(new DeckFileService(deckFolder));
             services.AddSingleton<IDeckSaveService, DeckSaveService>();
             services.AddSingleton<IDialogService, DialogService>();
@@ -43,6 +45,7 @@ namespace DemoDeck
             services.AddSingleton<IMarkdownRenderer, MarkdownRenderer>();
             services.AddSingleton<INavigationService, NavigationService>();
             services.AddSingleton<ISectionViewModelFactory, SectionViewModelFactory>();
+            services.AddSingleton<ISingleInstanceService>(_ => new SingleInstanceService("DemoDeck"));
             services.AddSingleton<IThemeService, ThemeService>();
             services.AddSingleton<IUpdateService>(new UpdateService(new HttpClient(), _exePath, VersionHelper.GetCurrent()));
             services.AddSingleton<IWebEnvironmentService, WebEnvironmentService>();
@@ -66,7 +69,9 @@ namespace DemoDeck
                 return;
             }
 
-            if (LoadDeck() == false)
+            ISingleInstanceService singleInstanceService = _serviceProvider.GetRequiredService<ISingleInstanceService>();
+            singleInstanceService.OpenedAgain += (_, _) => Dispatcher.BeginInvoke(ShowMainWindow);
+            if (singleInstanceService.TryStart(OtherCopyClosingTime) == false || LoadDeck() == false)
             {
                 Shutdown();
                 return;
@@ -114,6 +119,15 @@ namespace DemoDeck
             if (e.ExceptionObject is Exception exception)
             {
                 _serviceProvider.GetRequiredService<IErrorLogService>().Write(exception);
+            }
+        }
+
+        private void ShowMainWindow()
+        {
+            if (MainWindow != null)
+            {
+                MainWindow.WindowState = WindowState.Maximized;
+                MainWindow.Activate();
             }
         }
 

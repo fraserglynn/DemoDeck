@@ -1,5 +1,6 @@
 using DemoDeck.Helpers;
 using DemoDeck.Models;
+using DemoDeck.Resources;
 using DemoDeck.Services;
 using Microsoft.Web.WebView2.Core;
 
@@ -23,13 +24,20 @@ namespace DemoDeck.ViewModels.Sections
             set => Set(value);
         }
 
+        public CaptureDeviceViewModel Camera { get; }
+        public CaptureDeviceViewModel Microphone { get; }
+
         public Uri? Address => WebAddressHelper.Parse(Url);
 
-        public WebContentViewModel(WebSection section, IWebEnvironmentService webEnvironmentService)
+        public WebContentViewModel(WebSection section, IWebEnvironmentService webEnvironmentService, ICaptureDeviceService captureDeviceService)
         {
             _webEnvironmentService = webEnvironmentService;
             Url = section.Url;
             AllowedSites = string.Join(Environment.NewLine, section.AllowedSites);
+            Camera = new CaptureDeviceViewModel(Strings.Camera, Strings.CameraAllow, section.Camera, captureDeviceService.GetCamerasAsync);
+            Camera.PropertyChanged += (_, e) => NotifyDeviceChanged(nameof(Camera), e.PropertyName);
+            Microphone = new CaptureDeviceViewModel(Strings.Microphone, Strings.MicrophoneAllow, section.Microphone, captureDeviceService.GetMicrophonesAsync);
+            Microphone.PropertyChanged += (_, e) => NotifyDeviceChanged(nameof(Microphone), e.PropertyName);
         }
 
         public Task<CoreWebView2Environment> GetEnvironment()
@@ -42,9 +50,30 @@ namespace DemoDeck.ViewModels.Sections
             return WebAddressHelper.IsAllowed(address, Url, GetAllowedSites());
         }
 
+        public bool CanUse(CoreWebView2PermissionKind kind, string address)
+        {
+            switch (kind)
+            {
+                case CoreWebView2PermissionKind.Camera:
+                    return Camera.Value.Length > 0 && IsAllowed(address);
+                case CoreWebView2PermissionKind.Microphone:
+                    return Microphone.Value.Length > 0 && IsAllowed(address);
+                default:
+                    return false;
+            }
+        }
+
         public override Section ToModel()
         {
-            return new WebSection { Url = Url.Trim(), AllowedSites = GetAllowedSites() };
+            return new WebSection { Url = Url.Trim(), AllowedSites = GetAllowedSites(), Camera = Camera.Value, Microphone = Microphone.Value };
+        }
+
+        private void NotifyDeviceChanged(string device, string? change)
+        {
+            if (change == nameof(CaptureDeviceViewModel.Value))
+            {
+                OnPropertyChanged(device);
+            }
         }
 
         private List<string> GetAllowedSites()

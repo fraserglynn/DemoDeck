@@ -8,14 +8,16 @@ namespace DemoDeck.Services
     {
         private static readonly Dictionary<string, string> _noMarkdown = new Dictionary<string, string>();
 
+        private readonly ICaptureDeviceService _captureDeviceService;
         private readonly IDeckFileService _deckFileService;
         private readonly IDialogService _dialogService;
         private readonly IMarkdownRenderer _markdownRenderer;
         private readonly INavigationService _navigationService;
         private readonly IWebEnvironmentService _webEnvironmentService;
 
-        public SectionViewModelFactory(IDeckFileService deckFileService, IDialogService dialogService, IMarkdownRenderer markdownRenderer, INavigationService navigationService, IWebEnvironmentService webEnvironmentService)
+        public SectionViewModelFactory(ICaptureDeviceService captureDeviceService, IDeckFileService deckFileService, IDialogService dialogService, IMarkdownRenderer markdownRenderer, INavigationService navigationService, IWebEnvironmentService webEnvironmentService)
         {
+            _captureDeviceService = captureDeviceService;
             _deckFileService = deckFileService;
             _dialogService = dialogService;
             _markdownRenderer = markdownRenderer;
@@ -63,7 +65,7 @@ namespace DemoDeck.Services
                 case MarkdownSection markdown:
                     return CreateMarkdown(markdown, unsavedMarkdown);
                 case WebSection web:
-                    return new WebContentViewModel(web, _webEnvironmentService);
+                    return new WebContentViewModel(web, _webEnvironmentService, _captureDeviceService);
                 case ImageSection image:
                     return new ImageContentViewModel(image, _deckFileService, _dialogService);
                 case VideoSection video:
