@@ -99,14 +99,14 @@ namespace DemoDeck.Tests.Services
         }
 
         [Fact]
-        public void ImportMedia_KeepsBothFilesWhenNamesMatch()
+        public async Task ImportMedia_KeepsBothFilesWhenNamesMatch()
         {
             Directory.CreateDirectory(_deck.Folder);
             string source = Path.Combine(_deck.Folder, "photo.png");
             File.WriteAllText(source, "image");
 
-            string first = _deck.Files.ImportMedia(source);
-            string second = _deck.Files.ImportMedia(source);
+            string first = await _deck.Files.ImportMediaAsync(source);
+            string second = await _deck.Files.ImportMediaAsync(source);
 
             Assert.Equal("media/photo.png", first);
             Assert.NotEqual(first, second);

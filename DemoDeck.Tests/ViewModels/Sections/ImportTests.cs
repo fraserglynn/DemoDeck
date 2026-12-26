@@ -17,55 +17,75 @@ namespace DemoDeck.Tests.ViewModels.Sections
         }
 
         [Fact]
-        public void ChoosingAnImage_CopiesItIntoTheDeck()
+        public async Task ChoosingAnImage_CopiesItIntoTheDeck()
         {
             _deck.Dialogs.FileToPick = CreateFile("photo.png", "image");
             ImageContentViewModel image = Create<ImageContentViewModel>(SectionType.Image);
 
-            image.ChooseFile.Execute(null);
+            await image.ChooseFileAsync();
 
             Assert.Equal("media/photo.png", image.File);
             Assert.True(File.Exists(_deck.Files.GetFullPath(image.File)));
         }
 
         [Fact]
-        public void ChoosingAVideo_CopiesItIntoTheDeck()
+        public async Task ChoosingAVideo_CopiesItIntoTheDeck()
         {
             _deck.Dialogs.FileToPick = CreateFile("demo.mp4", "video");
             VideoContentViewModel video = Create<VideoContentViewModel>(SectionType.Video);
 
-            video.ChooseFile.Execute(null);
+            await video.ChooseFileAsync();
 
             Assert.Equal("media/demo.mp4", video.File);
             Assert.True(File.Exists(video.Source?.LocalPath));
         }
 
         [Fact]
-        public void CancellingThePicker_KeepsTheCurrentFile()
+        public async Task ChoosingAFile_ShowsThatItIsBeingCopied()
+        {
+            _deck.Dialogs.FileToPick = CreateFile("demo.mp4", "video");
+            VideoContentViewModel video = Create<VideoContentViewModel>(SectionType.Video);
+            List<bool> changes = new List<bool>();
+            video.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(VideoContentViewModel.IsImporting))
+                {
+                    changes.Add(video.IsImporting);
+                }
+            };
+
+            await video.ChooseFileAsync();
+
+            Assert.Equal(new[] { true, false }, changes);
+        }
+
+        [Fact]
+        public async Task CancellingThePicker_KeepsTheCurrentFile()
         {
             ImageContentViewModel image = Create<ImageContentViewModel>(SectionType.Image);
             image.File = "media/current.png";
 
-            image.ChooseFile.Execute(null);
+            await image.ChooseFileAsync();
 
             Assert.Equal("media/current.png", image.File);
             Assert.Empty(_deck.Dialogs.Errors);
         }
 
         [Fact]
-        public void ChoosingAMissingFile_ShowsAnError()
+        public async Task ChoosingAMissingFile_ShowsAnError()
         {
             _deck.Dialogs.FileToPick = Path.Combine(_sourceFolder, "missing.png");
             ImageContentViewModel image = Create<ImageContentViewModel>(SectionType.Image);
 
-            image.ChooseFile.Execute(null);
+            await image.ChooseFileAsync();
 
             Assert.Equal("", image.File);
+            Assert.False(image.IsImporting);
             Assert.Single(_deck.Dialogs.Errors);
         }
 
         [Fact]
-        public void Image_FailsOnlyWhenAChosenFileCannotBeShown()
+        public async Task Image_FailsOnlyWhenAChosenFileCannotBeShown()
         {
             ImageContentViewModel image = Create<ImageContentViewModel>(SectionType.Image);
             Assert.False(image.HasFailed);
@@ -74,13 +94,13 @@ namespace DemoDeck.Tests.ViewModels.Sections
             Assert.True(image.HasFailed);
 
             _deck.Dialogs.FileToPick = CreateFile("damaged.png", "not an image");
-            image.ChooseFile.Execute(null);
+            await image.ChooseFileAsync();
             Assert.True(image.HasFailed);
 
             string picture = CreateFile("photo.png", "");
             File.WriteAllBytes(picture, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="));
             _deck.Dialogs.FileToPick = picture;
-            image.ChooseFile.Execute(null);
+            await image.ChooseFileAsync();
             Assert.False(image.HasFailed);
         }
 
@@ -97,13 +117,13 @@ namespace DemoDeck.Tests.ViewModels.Sections
         }
 
         [Fact]
-        public void InsertingAnImage_AddsItToTheMarkdown()
+        public async Task InsertingAnImage_AddsItToTheMarkdown()
         {
             _deck.Dialogs.FileToPick = CreateFile("team photo.png", "image");
             MarkdownContentViewModel markdown = Create<MarkdownContentViewModel>(SectionType.Markdown);
             markdown.Text = "Hello";
 
-            markdown.InsertImage.Execute(null);
+            await markdown.InsertImageAsync();
 
             Assert.StartsWith("Hello", markdown.Text);
             Assert.Contains("![](media/team%20photo.png)", markdown.Text);

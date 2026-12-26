@@ -50,7 +50,7 @@ namespace DemoDeck.ViewModels.Sections
             set => Set(value);
         }
 
-        public ICommand ChooseFile => new RelayCommand(PickFile);
+        public ICommand ChooseFile => new RelayCommand(async () => await ChooseFileAsync());
 
         public VideoContentViewModel(VideoSection section, IDeckFileService deckFileService, IDialogService dialogService)
         {
@@ -67,9 +67,9 @@ namespace DemoDeck.ViewModels.Sections
             return new VideoSection { File = File, AutoPlay = AutoPlay, Loop = Loop, Muted = Muted };
         }
 
-        private void PickFile()
+        public async Task ChooseFileAsync()
         {
-            File = MediaPickerHelper.Pick(Strings.VideoFilter, _dialogService, _deckFileService) ?? File;
+            File = await PickMediaAsync(Strings.VideoFilter, _dialogService, _deckFileService) ?? File;
         }
     }
 }

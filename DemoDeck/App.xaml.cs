@@ -10,6 +10,7 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace DemoDeck
 {
@@ -17,6 +18,8 @@ namespace DemoDeck
     {
         private readonly IServiceProvider _serviceProvider;
         private readonly string _exePath = Environment.ProcessPath ?? string.Empty;
+        private bool _hasStarted;
+        private bool _isShowingError;
 
         public App()
         {
@@ -28,9 +31,11 @@ namespace DemoDeck
         private void ConfigureServices(IServiceCollection services)
         {
             string deckFolder = Path.Combine(AppContext.BaseDirectory, "deck");
+            string errorLogPath = Path.Combine(AppContext.BaseDirectory, "DemoDeck.log");
 
             services.AddSingleton<IDeckFileService>(new DeckFileService(deckFolder));
             services.AddSingleton<IDialogService, DialogService>();
+            services.AddSingleton<IErrorLogService>(new ErrorLogService(errorLogPath));
             services.AddSingleton<IKioskService, KioskService>();
             services.AddSingleton<IMarkdownRenderer, MarkdownRenderer>();
             services.AddSingleton<INavigationService, NavigationService>();
@@ -48,6 +53,8 @@ namespace DemoDeck
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            DispatcherUnhandledException += App_DispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException += AppDomain_UnhandledException;
 
             if (UpdateInstallHelper.IsInstall(e.Args))
             {
@@ -65,6 +72,7 @@ namespace DemoDeck
             MainWindow = _serviceProvider.GetRequiredService<MainWindow>();
             MainWindow.Show();
             _serviceProvider.GetRequiredService<HomeButton>().Attach(MainWindow);
+            _hasStarted = true;
             Task.Run(() => UpdateInstallHelper.CleanUp(_exePath));
         }
 
@@ -75,6 +83,44 @@ namespace DemoDeck
                 disposable.Dispose();
             }
             base.OnExit(e);
+        }
+
+        // Carrying on after an error keeps visitors in DemoDeck, where closing would leave them at the desktop.
+        private void App_DispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+        {
+            e.Handled = true;
+            _serviceProvider.GetRequiredService<IErrorLogService>().Write(e.Exception);
+
+            if (_hasStarted == false)
+            {
+                ShowError(Strings.StartFailed, e.Exception);
+                Shutdown();
+            }
+            else if (_serviceProvider.GetRequiredService<MainViewModel>().IsPresenting == false)
+            {
+                ShowError(Strings.UnexpectedError, e.Exception);
+            }
+        }
+
+        private void AppDomain_UnhandledException(object sender, UnhandledExceptionEventArgs e)
+        {
+            if (e.ExceptionObject is Exception exception)
+            {
+                _serviceProvider.GetRequiredService<IErrorLogService>().Write(exception);
+            }
+        }
+
+        private void ShowError(string message, Exception exception)
+        {
+            // An error that keeps happening would otherwise pile up messages.
+            if (_isShowingError)
+            {
+                return;
+            }
+
+            _isShowingError = true;
+            _serviceProvider.GetRequiredService<IDialogService>().ShowError(string.Format(message, exception.Message));
+            _isShowingError = false;
         }
 
         private void InstallUpdate(string[] args)

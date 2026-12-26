@@ -25,6 +25,10 @@ DemoDeck fills the screen and stays on top, so visitors stay in your screens. St
 
 Your screens are saved in the `deck` folder next to `DemoDeck.exe`. Copy both to another computer to use the same screens there.
 
+Web pages can't download or upload files, print, or use the camera, microphone or location.
+
+If something goes wrong while visitors are using it, DemoDeck keeps running and saves the details in `DemoDeck.log`, next to `DemoDeck.exe`.
+
 ## License
 
 DemoDeck is released under the [MIT License](LICENSE).

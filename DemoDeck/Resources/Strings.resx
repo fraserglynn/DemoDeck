@@ -327,4 +327,17 @@ Choose No to discard them, or Cancel to stay here.</value>
   <data name="UpdateDevelopmentBuild" xml:space="preserve">
     <value>This is a development build, so it can't update itself.</value>
   </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Copying the file into your deck…</value>
+  </data>
+  <data name="StartFailed" xml:space="preserve">
+    <value>DemoDeck couldn't start.
+
+{0}</value>
+  </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Something went wrong, so your last action may not have worked.
+
+{0}</value>
+  </data>
 </root>

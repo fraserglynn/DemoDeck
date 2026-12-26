@@ -31,7 +31,7 @@ namespace DemoDeck.ViewModels.Sections
         public FlowDocument Document => _markdownRenderer.Render(Text);
 
         public ICommand ImportText => new RelayCommand(LoadText);
-        public ICommand InsertImage => new RelayCommand(AddImage);
+        public ICommand InsertImage => new RelayCommand(async () => await InsertImageAsync());
 
         public MarkdownContentViewModel(MarkdownSection section, string text, IMarkdownRenderer markdownRenderer, IDeckFileService deckFileService, IDialogService dialogService)
         {
@@ -65,9 +65,9 @@ namespace DemoDeck.ViewModels.Sections
             }
         }
 
-        private void AddImage()
+        public async Task InsertImageAsync()
         {
-            string? file = MediaPickerHelper.Pick(Strings.ImageFilter, _dialogService, _deckFileService);
+            string? file = await PickMediaAsync(Strings.ImageFilter, _dialogService, _deckFileService);
             if (file != null)
             {
                 Text = $"{Text.TrimEnd()}\r\n\r\n![]({Uri.EscapeDataString(file).Replace("%2F", "/")})\r\n";
