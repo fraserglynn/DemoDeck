@@ -231,18 +231,29 @@
           "second": {
             "type": "split",
             "direction": "leftRight",
-            "ratio": 0.5,
+            "ratio": 0.3333,
             "first": {
               "type": "empty",
-              "label": "DemoDeck on GitHub",
+              "label": "GitHub",
               "colour": "#7C3AED",
               "tapScreenId": "github"
             },
             "second": {
-              "type": "empty",
-              "label": "Releases",
-              "colour": "#0F766E",
-              "tapScreenId": "releases"
+              "type": "split",
+              "direction": "leftRight",
+              "ratio": 0.5,
+              "first": {
+                "type": "empty",
+                "label": "Website",
+                "colour": "",
+                "tapScreenId": "website"
+              },
+              "second": {
+                "type": "empty",
+                "label": "Releases",
+                "colour": "#0F766E",
+                "tapScreenId": "releases"
+              }
             }
           }
         },
@@ -253,6 +264,18 @@
             "fraserglynn.co.uk"
           ]
         }
+      }
+    },
+    {
+      "id": "website",
+      "title": "DemoDeck website",
+      "root": {
+        "type": "web",
+        "url": "https://demodeck.fraserglynn.co.uk",
+        "allowedSites": [
+          "demodeck.fraserglynn.co.uk",
+          "github.com"
+        ]
       }
     },
     {

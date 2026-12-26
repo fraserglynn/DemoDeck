@@ -16,14 +16,9 @@ If there's an internet connection, DemoDeck looks for updates when it starts and
 
 ## Using DemoDeck
 
-DemoDeck fills the screen and stays on top, so visitors stay in your screens. Staff use the keyboard:
+[Read the guide](https://demodeck.fraserglynn.co.uk/docs/getting-started) to find out how to build your own screens.
 
-| Shortcut | What it does |
-| --- | --- |
-| Ctrl+Shift+E | Opens the edit screen, where you'll also find settings |
-| Ctrl+Shift+Q | Exits DemoDeck |
-
-Your screens are saved in the `deck` folder next to `DemoDeck.exe`. Copy both to another computer to use the same screens there.
+DemoDeck fills the screen and stays on top, so visitors stay in your screens. Press Ctrl+Shift+E to edit them, or Ctrl+Shift+Q to exit.
 
 ## License
 
