@@ -15,6 +15,7 @@ namespace DemoDeck.ViewModels.Sections
         private readonly IDialogService _dialogService;
 
         public override SectionType Type => SectionType.Markdown;
+        public override bool CanHaveColour => false;
         public string File { get; }
 
         public string Text

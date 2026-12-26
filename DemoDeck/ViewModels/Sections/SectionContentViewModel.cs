@@ -7,6 +7,8 @@ namespace DemoDeck.ViewModels.Sections
     public abstract class SectionContentViewModel : BaseViewModel
     {
         public abstract SectionType Type { get; }
+        public virtual bool CanBeTile => true;
+        public virtual bool CanHaveColour => true;
 
         public bool IsImporting
         {

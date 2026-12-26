@@ -124,6 +124,16 @@ namespace DemoDeck.Tests.ViewModels.Sections
             Assert.True(coloured.IsColoured);
         }
 
+        [Fact]
+        public void Markdown_CanBeATileButNotColoured()
+        {
+            ContentSectionViewModel section = Create(new MarkdownSection { TapScreenId = "product", Colour = "#123456" });
+
+            Assert.True(section.IsTile);
+            Assert.False(section.CanHaveColour);
+            Assert.False(section.IsColoured);
+        }
+
         private ContentSectionViewModel Create(Section section)
         {
             return Assert.IsType<ContentSectionViewModel>(_deck.SectionFactory.Create(section, null));

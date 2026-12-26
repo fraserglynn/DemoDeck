@@ -45,6 +45,8 @@ namespace DemoDeck.Services
         {
             switch (type)
             {
+                case SectionType.Empty:
+                    return CreateContent(new EmptySection(), _noMarkdown);
                 case SectionType.Markdown:
                     return CreateContent(new MarkdownSection(), _noMarkdown);
                 case SectionType.Web:
@@ -54,7 +56,7 @@ namespace DemoDeck.Services
                 case SectionType.Video:
                     return CreateContent(new VideoSection(), _noMarkdown);
                 default:
-                    return new EmptyContentViewModel();
+                    throw new NotSupportedException($"{type} sections can't be created.");
             }
         }
 
@@ -62,6 +64,8 @@ namespace DemoDeck.Services
         {
             switch (section)
             {
+                case EmptySection:
+                    return new EmptyContentViewModel();
                 case MarkdownSection markdown:
                     return CreateMarkdown(markdown, unsavedMarkdown);
                 case WebSection web:
@@ -71,7 +75,8 @@ namespace DemoDeck.Services
                 case VideoSection video:
                     return new VideoContentViewModel(video, _deckFileService, _dialogService);
                 default:
-                    return new EmptyContentViewModel();
+                    // Showing it as an empty section would lose it the next time the screen is saved.
+                    throw new NotSupportedException($"{section.GetType().Name} can't be shown.");
             }
         }
 

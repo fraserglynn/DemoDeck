@@ -12,6 +12,9 @@ namespace DemoDeck.ViewModels.Sections
 
         public override SectionType Type => SectionType.Web;
 
+        // Web pages handle their own taps.
+        public override bool CanBeTile => false;
+
         public string Url
         {
             get => Get(string.Empty);
