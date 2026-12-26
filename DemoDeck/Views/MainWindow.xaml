@@ -24,8 +24,7 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <ContentControl Content="{Binding Editor}" Focusable="False" />
-        <ContentControl Content="{Binding Settings}" Focusable="False" />
+        <ContentControl Content="{Binding EditMode}" Focusable="False" />
 
     </Grid>
 

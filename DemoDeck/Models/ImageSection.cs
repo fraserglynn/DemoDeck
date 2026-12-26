@@ -1,8 +1,7 @@
 namespace DemoDeck.Models
 {
-    public class ImageSection : TileSection
+    public class ImageSection : FileSection
     {
-        public string File { get; set; } = string.Empty;
         public bool Fill { get; set; }
     }
 }

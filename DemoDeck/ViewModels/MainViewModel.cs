@@ -13,7 +13,7 @@ namespace DemoDeck.ViewModels
     public class MainViewModel : BaseViewModel
     {
         private readonly DeckStore _deckStore;
-        private readonly IDeckFileService _deckFileService;
+        private readonly IDeckSaveService _deckSaveService;
         private readonly IDialogService _dialogService;
         private readonly IKioskService _kioskService;
         private readonly INavigationService _navigationService;
@@ -27,9 +27,9 @@ namespace DemoDeck.ViewModels
         // Screens stay here once opened, so their web pages are exactly as they were left.
         public ObservableCollection<ScreenViewModel> OpenScreens { get; } = new ObservableCollection<ScreenViewModel>();
 
-        public ScreenEditorViewModel? Editor
+        public EditModeViewModel? EditMode
         {
-            get => Get<ScreenEditorViewModel?>(null);
+            get => Get<EditModeViewModel?>(null);
             private set
             {
                 Set(value);
@@ -37,27 +37,19 @@ namespace DemoDeck.ViewModels
             }
         }
 
-        public SettingsViewModel? Settings
-        {
-            get => Get<SettingsViewModel?>(null);
-            private set
-            {
-                Set(value);
-                OnModeChanged();
-            }
-        }
-
-        public bool IsPresenting => Editor == null && Settings == null;
+        public ScreenEditorViewModel? Editor => EditMode as ScreenEditorViewModel;
+        public SettingsViewModel? Settings => EditMode as SettingsViewModel;
+        public bool IsPresenting => EditMode == null;
         public bool IsHomeButtonVisible => IsPresenting && _navigationService.CurrentScreenId != _deckStore.Deck.HomeScreenId;
         public HomeButtonPosition HomeButtonPosition => _deckStore.Deck.Theme.HomeButtonPosition;
 
         public ICommand GoHome => new RelayCommand(_navigationService.GoHome);
         public ICommand Exit => new RelayCommand(RequestClose);
 
-        public MainViewModel(DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, IKioskService kioskService, INavigationService navigationService, ISectionViewModelFactory sectionFactory, IThemeService themeService, IUpdateService updateService)
+        public MainViewModel(DeckStore deckStore, IDeckSaveService deckSaveService, IDialogService dialogService, IKioskService kioskService, INavigationService navigationService, ISectionViewModelFactory sectionFactory, IThemeService themeService, IUpdateService updateService)
         {
             _deckStore = deckStore;
-            _deckFileService = deckFileService;
+            _deckSaveService = deckSaveService;
             _dialogService = dialogService;
             _kioskService = kioskService;
             _navigationService = navigationService;
@@ -78,7 +70,7 @@ namespace DemoDeck.ViewModels
 
         public bool CanClose()
         {
-            return _isInstallingUpdate || ((Editor == null || Editor.CanDiscard()) && (Settings == null || Settings.CanDiscard()));
+            return _isInstallingUpdate || EditMode == null || EditMode.CanDiscard();
         }
 
         private void KioskService_ShortcutPressed(object? sender, KioskShortcut shortcut)
@@ -105,18 +97,18 @@ namespace DemoDeck.ViewModels
             {
                 Editor.Cancel.Execute(null);
             }
-            else if (Settings == null)
+            else if (IsPresenting)
             {
-                OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<UnsavedScreen>());
+                OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<ScreenDraft>());
             }
         }
 
         private void OpenSettings()
         {
-            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckFileService, _dialogService, _updateService);
+            SettingsViewModel settings = new SettingsViewModel(_deckStore, _deckSaveService, _dialogService, _updateService);
             settings.Closed += Settings_Closed;
             settings.Updates.ReadyToInstall += Updates_ReadyToInstall;
-            Settings = settings;
+            EditMode = settings;
         }
 
         private Screen GetScreen(string screenId)
@@ -124,17 +116,17 @@ namespace DemoDeck.ViewModels
             return _deckStore.Deck.Screens.First(s => s.Id == screenId);
         }
 
-        private void OpenEditor(Screen screen, List<UnsavedScreen> newScreens)
+        private void OpenEditor(Screen screen, List<ScreenDraft> newScreens)
         {
-            ScreenEditorViewModel editor = new ScreenEditorViewModel(screen, newScreens, _deckStore, _deckFileService, _dialogService, _sectionFactory);
+            ScreenEditorViewModel editor = new ScreenEditorViewModel(screen, newScreens, _deckStore, _deckSaveService, _dialogService, _sectionFactory);
             editor.Closed += Editor_Closed;
-            Editor = editor;
+            EditMode = editor;
         }
 
         private void Editor_Closed(object? sender, EventArgs e)
         {
             ScreenEditorViewModel? editor = Editor;
-            Editor = null;
+            EditMode = null;
 
             if (editor?.IsSaved == true)
             {
@@ -145,8 +137,12 @@ namespace DemoDeck.ViewModels
             {
                 _navigationService.GoTo(editor.NextScreen.Id);
                 OpenEditor(editor.NextScreen, editor.NewScreens);
+                return;
             }
-            else if (editor?.IsSettingsRequested == true)
+
+            // Not done between screens, because new screens that aren't saved yet use files too.
+            _deckSaveService.RemoveUnusedFilesAsync();
+            if (editor?.IsSettingsRequested == true)
             {
                 OpenSettings();
             }
@@ -164,13 +160,14 @@ namespace DemoDeck.ViewModels
                 _navigationService.GoHome();
             }
 
-            Settings = null;
+            EditMode = null;
+            _deckSaveService.RemoveUnusedFilesAsync();
 
             if (screenToEdit != null)
             {
                 _navigationService.GoTo(screenToEdit);
             }
-            OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<UnsavedScreen>());
+            OpenEditor(GetScreen(_navigationService.CurrentScreenId), new List<ScreenDraft>());
         }
 
         private void Updates_ReadyToInstall(object? sender, EventArgs e)

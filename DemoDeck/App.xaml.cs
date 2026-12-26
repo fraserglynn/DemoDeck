@@ -16,6 +16,8 @@ namespace DemoDeck
 {
     public partial class App : Application
     {
+        private const int ExitCleanUpTime = 2000;
+
         private readonly IServiceProvider _serviceProvider;
         private readonly string _exePath = Environment.ProcessPath ?? string.Empty;
         private bool _hasStarted;
@@ -34,6 +36,7 @@ namespace DemoDeck
             string errorLogPath = Path.Combine(AppContext.BaseDirectory, "DemoDeck.log");
 
             services.AddSingleton<IDeckFileService>(new DeckFileService(deckFolder));
+            services.AddSingleton<IDeckSaveService, DeckSaveService>();
             services.AddSingleton<IDialogService, DialogService>();
             services.AddSingleton<IErrorLogService>(new ErrorLogService(errorLogPath));
             services.AddSingleton<IKioskService, KioskService>();
@@ -78,6 +81,10 @@ namespace DemoDeck
 
         protected override void OnExit(ExitEventArgs e)
         {
+            if (_hasStarted)
+            {
+                _serviceProvider.GetRequiredService<IDeckSaveService>().RemoveUnusedFilesAsync().Wait(ExitCleanUpTime);
+            }
             if (_serviceProvider is IDisposable disposable)
             {
                 disposable.Dispose();

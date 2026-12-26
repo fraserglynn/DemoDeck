@@ -8,7 +8,7 @@
         <Grid.Style>
             <Style TargetType="Grid">
                 <Style.Triggers>
-                    <DataTrigger Binding="{Binding SelectedSection.Content.IsImporting}" Value="True">
+                    <DataTrigger Binding="{Binding Layout.SelectedSection.Content.IsImporting}" Value="True">
                         <Setter Property="IsEnabled" Value="False" />
                     </DataTrigger>
                 </Style.Triggers>
@@ -32,19 +32,19 @@
                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" Width="180" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Redo}" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}" Margin="8 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Undo}" Command="{Binding Undo}" IsEnabled="{Binding CanUndo}" />
-                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.ResetLayout}" Command="{Binding ResetLayout}" ToolTip="{x:Static resources:Strings.ResetLayoutHint}" Margin="0 0 8 0" />
+                <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.ResetLayout}" Command="{Binding Layout.ResetSizes}" ToolTip="{x:Static resources:Strings.ResetLayoutHint}" Margin="0 0 8 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Settings}" Command="{Binding OpenSettings}" Margin="0 0 8 0" />
             </DockPanel>
         </ContentControl>
 
-        <ContentControl Grid.Row="1" Content="{Binding Root}" Focusable="False" Margin="12" />
+        <ContentControl Grid.Row="1" Content="{Binding Layout.Root}" Focusable="False" Margin="12" />
 
         <Border Grid.Row="1" Grid.Column="1" Background="{StaticResource EditorPanel}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly" Focusable="False">
                 <StackPanel Margin="20 4 20 20">
                     <TextBlock Text="{x:Static resources:Strings.SectionContent}" Style="{StaticResource FieldLabel}" />
-                    <ComboBox ItemsSource="{Binding SectionTypes}" DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding SelectedType}" AutomationProperties.Name="{x:Static resources:Strings.SectionContent}" />
-                    <ContentControl Content="{Binding SelectedSection.Content}" Focusable="False">
+                    <ComboBox ItemsSource="{Binding Layout.SectionTypes}" DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding Layout.SelectedType}" AutomationProperties.Name="{x:Static resources:Strings.SectionContent}" />
+                    <ContentControl Content="{Binding Layout.SelectedSection.Content}" Focusable="False">
                         <ContentControl.Resources>
 
                             <DataTemplate DataType="{x:Type sectionViewModels:EmptyContentViewModel}">
@@ -92,9 +92,9 @@
 
                         </ContentControl.Resources>
                     </ContentControl>
-                    <TextBlock Text="{x:Static resources:Strings.Importing}" Visibility="{Binding SelectedSection.Content.IsImporting, Converter={StaticResource BooleanToVisibility}, FallbackValue=Collapsed}" Style="{StaticResource FieldHint}" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Text="{x:Static resources:Strings.Importing}" Visibility="{Binding Layout.SelectedSection.Content.IsImporting, Converter={StaticResource BooleanToVisibility}, FallbackValue=Collapsed}" Style="{StaticResource FieldHint}" AutomationProperties.LiveSetting="Polite" />
 
-                    <StackPanel DataContext="{Binding SelectedSection}" Visibility="{Binding CanBeTile, Converter={StaticResource BooleanToVisibility}}">
+                    <StackPanel DataContext="{Binding Layout.SelectedSection}" Visibility="{Binding CanBeTile, Converter={StaticResource BooleanToVisibility}}">
                         <TextBlock Text="{x:Static resources:Strings.SectionLabel}" Style="{StaticResource FieldLabel}" />
                         <TextBox Text="{Binding Label, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.SectionLabel}" />
 

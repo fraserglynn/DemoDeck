@@ -48,10 +48,10 @@ namespace DemoDeck.Tests.ViewModels.Sections
         {
             _deck.Navigation.GoHome();
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            Assert.NotNull(editor.SelectedSection);
-            editor.SelectedSection.TapScreenId = "product";
+            Assert.NotNull(editor.Layout.SelectedSection);
+            editor.Layout.SelectedSection.TapScreenId = "product";
 
-            editor.SelectedSection.Tap.Execute(null);
+            editor.Layout.SelectedSection.Tap.Execute(null);
 
             Assert.Equal("home", _deck.Navigation.CurrentScreenId);
         }
@@ -60,13 +60,13 @@ namespace DemoDeck.Tests.ViewModels.Sections
         public void ChangingType_KeepsTheTileOptions()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            Assert.NotNull(editor.SelectedSection);
-            editor.SelectedSection.Label = "Pricing";
-            editor.SelectedSection.TapScreenId = "product";
+            Assert.NotNull(editor.Layout.SelectedSection);
+            editor.Layout.SelectedSection.Label = "Pricing";
+            editor.Layout.SelectedSection.TapScreenId = "product";
 
-            editor.SelectedType = SectionType.Video;
+            editor.Layout.SelectedType = SectionType.Video;
 
-            VideoSection video = Assert.IsType<VideoSection>(editor.Root.ToModel());
+            VideoSection video = Assert.IsType<VideoSection>(editor.Layout.Root.ToModel());
             Assert.Equal("Pricing", video.Label);
             Assert.Equal("product", video.TapScreenId);
         }
@@ -75,19 +75,19 @@ namespace DemoDeck.Tests.ViewModels.Sections
         public void ChoosingDoNothing_ClearsTheScreenAndCanBeUndone()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            Assert.NotNull(editor.SelectedSection);
-            Assert.True(editor.SelectedSection.DoesNothing);
-            editor.SelectedSection.GoesToScreen = true;
+            Assert.NotNull(editor.Layout.SelectedSection);
+            Assert.True(editor.Layout.SelectedSection.DoesNothing);
+            editor.Layout.SelectedSection.GoesToScreen = true;
             Assert.False(editor.IsChanged);
-            editor.SelectedSection.TapScreenId = "product";
+            editor.Layout.SelectedSection.TapScreenId = "product";
 
-            editor.SelectedSection.DoesNothing = true;
-            Assert.False(editor.SelectedSection.GoesToScreen);
-            Assert.Equal("", editor.SelectedSection.TapScreenId);
+            editor.Layout.SelectedSection.DoesNothing = true;
+            Assert.False(editor.Layout.SelectedSection.GoesToScreen);
+            Assert.Equal("", editor.Layout.SelectedSection.TapScreenId);
 
             editor.Undo.Execute(null);
-            Assert.True(editor.SelectedSection.GoesToScreen);
-            Assert.Equal("product", editor.SelectedSection.TapScreenId);
+            Assert.True(editor.Layout.SelectedSection.GoesToScreen);
+            Assert.Equal("product", editor.Layout.SelectedSection.TapScreenId);
         }
 
         [Fact]
@@ -105,12 +105,12 @@ namespace DemoDeck.Tests.ViewModels.Sections
         public void WebPages_CannotBeTiles()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            Assert.NotNull(editor.SelectedSection);
-            editor.SelectedSection.TapScreenId = "product";
+            Assert.NotNull(editor.Layout.SelectedSection);
+            editor.Layout.SelectedSection.TapScreenId = "product";
 
-            editor.SelectedType = SectionType.Web;
+            editor.Layout.SelectedType = SectionType.Web;
 
-            Assert.False(editor.SelectedSection.IsTile);
+            Assert.False(editor.Layout.SelectedSection.IsTile);
         }
 
         [Fact]

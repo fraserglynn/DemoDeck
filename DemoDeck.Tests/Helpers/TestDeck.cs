@@ -12,6 +12,7 @@ namespace DemoDeck.Tests.Helpers
         public string Folder { get; } = Path.Combine(Path.GetTempPath(), "DemoDeck.Tests", Guid.NewGuid().ToString("N"));
         public DeckStore Store { get; } = new DeckStore();
         public DeckFileService Files { get; }
+        public DeckSaveService Saver { get; }
         public TestDialogService Dialogs { get; } = new TestDialogService();
         public TestKioskService Kiosk { get; } = new TestKioskService();
         public TestThemeService Theme { get; } = new TestThemeService();
@@ -22,6 +23,7 @@ namespace DemoDeck.Tests.Helpers
         public TestDeck()
         {
             Files = new DeckFileService(Folder);
+            Saver = new DeckSaveService(Store, Files, Dialogs);
             Navigation = new NavigationService(Store);
             SectionFactory = new SectionViewModelFactory(Files, Dialogs, new MarkdownRenderer(Files), Navigation, new WebEnvironmentService());
 
@@ -33,12 +35,12 @@ namespace DemoDeck.Tests.Helpers
         public ScreenEditorViewModel CreateEditor(string screenId)
         {
             Screen screen = Store.Deck.Screens.First(s => s.Id == screenId);
-            return new ScreenEditorViewModel(screen, new List<UnsavedScreen>(), Store, Files, Dialogs, SectionFactory);
+            return new ScreenEditorViewModel(screen, new List<ScreenDraft>(), Store, Saver, Dialogs, SectionFactory);
         }
 
         public MainViewModel CreateMain()
         {
-            MainViewModel main = new MainViewModel(Store, Files, Dialogs, Kiosk, Navigation, SectionFactory, Theme, Updates);
+            MainViewModel main = new MainViewModel(Store, Saver, Dialogs, Kiosk, Navigation, SectionFactory, Theme, Updates);
             main.Start();
             return main;
         }

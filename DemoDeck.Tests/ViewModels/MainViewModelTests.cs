@@ -3,16 +3,19 @@ using DemoDeck.Services;
 using DemoDeck.Tests.Helpers;
 using DemoDeck.ViewModels;
 using DemoDeck.ViewModels.Sections;
+using System.IO;
 
 namespace DemoDeck.Tests.ViewModels
 {
     public class MainViewModelTests : IDisposable
     {
         private readonly TestDeck _deck = new TestDeck();
+        private readonly string _sourceFolder = Directory.CreateTempSubdirectory("DemoDeck.Tests").FullName;
 
         public void Dispose()
         {
             _deck.Dispose();
+            Directory.Delete(_sourceFolder, true);
         }
 
         [Fact]
@@ -121,7 +124,7 @@ namespace DemoDeck.Tests.ViewModels
 
             _deck.Kiosk.Press(KioskShortcut.Edit);
             Assert.NotNull(main.Editor);
-            main.Editor.SelectedType = SectionType.Image;
+            main.Editor.Layout.SelectedType = SectionType.Image;
             main.Editor.Save.Execute(null);
 
             Assert.Contains(product, main.OpenScreens);
@@ -297,12 +300,91 @@ namespace DemoDeck.Tests.ViewModels
             Assert.False(_deck.Kiosk.IsLocked);
         }
 
+        [Fact]
+        public async Task CancellingAnEdit_RemovesFilesItAdded()
+        {
+            MainViewModel main = _deck.CreateMain();
+            OpenEditor(main);
+            string path = await ChooseImage(main, "photo.png");
+            Assert.True(File.Exists(path));
+
+            GetEditor(main).Cancel.Execute(null);
+
+            AssertIsDeleted(path);
+        }
+
+        [Fact]
+        public async Task SavingAnEdit_RemovesOnlyTheReplacedFile()
+        {
+            MainViewModel main = _deck.CreateMain();
+            OpenEditor(main);
+            string first = await ChooseImage(main, "first.png");
+            GetEditor(main).Save.Execute(null);
+
+            OpenEditor(main);
+            string second = await ChooseImage(main, "second.png");
+            GetEditor(main).Save.Execute(null);
+
+            AssertIsDeleted(first);
+            Assert.True(File.Exists(second));
+        }
+
+        [Fact]
+        public async Task SwitchingScreens_KeepsFilesUsedByNewScreens()
+        {
+            MainViewModel main = _deck.CreateMain();
+            OpenEditor(main).AddScreen.Execute(null);
+            string path = await ChooseImage(main, "photo.png");
+
+            GetEditor(main).SelectedScreenId = "home";
+            await Task.Delay(200);
+            Assert.True(File.Exists(path));
+
+            GetEditor(main).Save.Execute(null);
+            await Task.Delay(200);
+            Assert.True(File.Exists(path));
+        }
+
+        [Fact]
+        public void Settings_RemovesFilesOfADeletedScreen()
+        {
+            MainViewModel main = _deck.CreateMain();
+            AddNewScreenWithText(main, "Pricing", "Our prices");
+            GetEditor(main).Save.Execute(null);
+            string path = Assert.Single(Directory.GetFiles(Path.Combine(_deck.Folder, "markdown")));
+            OpenEditor(main).OpenSettings.Execute(null);
+            Assert.NotNull(main.Settings);
+
+            main.Settings.Screens[2].Delete.Execute(null);
+            Assert.True(File.Exists(path));
+            main.Settings.Save.Execute(null);
+
+            AssertIsDeleted(path);
+        }
+
+        private async Task<string> ChooseImage(MainViewModel main, string name)
+        {
+            string source = Path.Combine(_sourceFolder, name);
+            File.WriteAllText(source, name);
+            _deck.Dialogs.FileToPick = source;
+            GetEditor(main).Layout.SelectedType = SectionType.Image;
+            ImageContentViewModel image = Assert.IsType<ImageContentViewModel>(GetSelected(GetEditor(main)).Content);
+            await image.ChooseFileAsync();
+            return Assert.IsType<string>(_deck.Files.GetFullPath(image.File));
+        }
+
+        // Unused files are deleted in the background.
+        private static void AssertIsDeleted(string path)
+        {
+            Assert.True(SpinWait.SpinUntil(() => File.Exists(path) == false, 5000), path);
+        }
+
         private string AddNewScreenWithText(MainViewModel main, string title, string text)
         {
             OpenEditor(main).AddScreen.Execute(null);
             ScreenEditorViewModel editor = GetEditor(main);
             editor.Title = title;
-            editor.SelectedType = SectionType.Markdown;
+            editor.Layout.SelectedType = SectionType.Markdown;
             Assert.IsType<MarkdownContentViewModel>(GetSelected(editor).Content).Text = text;
             return editor.ScreenId;
         }
@@ -315,8 +397,8 @@ namespace DemoDeck.Tests.ViewModels
 
         private static ContentSectionViewModel GetSelected(ScreenEditorViewModel editor)
         {
-            Assert.NotNull(editor.SelectedSection);
-            return editor.SelectedSection;
+            Assert.NotNull(editor.Layout.SelectedSection);
+            return editor.Layout.SelectedSection;
         }
 
         private ScreenEditorViewModel OpenEditor(MainViewModel main)

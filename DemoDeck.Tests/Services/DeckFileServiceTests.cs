@@ -1,3 +1,4 @@
+using DemoDeck.Helpers;
 using DemoDeck.Models;
 using DemoDeck.Tests.Helpers;
 using System.IO;
@@ -8,10 +9,12 @@ namespace DemoDeck.Tests.Services
     public class DeckFileServiceTests : IDisposable
     {
         private readonly TestDeck _deck = new TestDeck();
+        private readonly string _sourceFolder = Directory.CreateTempSubdirectory("DemoDeck.Tests").FullName;
 
         public void Dispose()
         {
             _deck.Dispose();
+            Directory.Delete(_sourceFolder, true);
         }
 
         [Fact]
@@ -20,7 +23,7 @@ namespace DemoDeck.Tests.Services
             Deck deck = _deck.Files.Load();
 
             Assert.Equal("home", deck.HomeScreenId);
-            List<Section> sections = deck.Screens.SelectMany(s => GetSections(s.Root)).ToList();
+            List<Section> sections = deck.Screens.SelectMany(s => SectionHelper.GetAll(s.Root)).ToList();
             foreach (Section section in sections)
             {
                 AssertIsComplete(section, deck);
@@ -99,18 +102,147 @@ namespace DemoDeck.Tests.Services
         }
 
         [Fact]
-        public async Task ImportMedia_KeepsBothFilesWhenNamesMatch()
+        public async Task ImportMedia_KeepsBothFilesWhenOnlyNamesMatch()
         {
-            Directory.CreateDirectory(_deck.Folder);
-            string source = Path.Combine(_deck.Folder, "photo.png");
-            File.WriteAllText(source, "image");
-
-            string first = await _deck.Files.ImportMediaAsync(source);
-            string second = await _deck.Files.ImportMediaAsync(source);
+            string first = await _deck.Files.ImportMediaAsync(CreateFile("photo.png", "first"));
+            string second = await _deck.Files.ImportMediaAsync(CreateFile("photo.png", "other"));
 
             Assert.Equal("media/photo.png", first);
             Assert.NotEqual(first, second);
-            Assert.True(File.Exists(_deck.Files.GetFullPath(second)));
+            Assert.Equal("first", File.ReadAllText(GetPath(first)));
+            Assert.Equal("other", File.ReadAllText(GetPath(second)));
+        }
+
+        [Fact]
+        public async Task ImportMedia_ReusesCopiesAlreadyInTheDeck()
+        {
+            string firstSource = CreateFile("photo.png", "first");
+            string secondSource = CreateFile("photo.png", "other");
+            string first = await _deck.Files.ImportMediaAsync(firstSource);
+            string second = await _deck.Files.ImportMediaAsync(secondSource);
+
+            Assert.Equal(first, await _deck.Files.ImportMediaAsync(firstSource));
+            Assert.Equal(second, await _deck.Files.ImportMediaAsync(secondSource));
+            Assert.Equal(2, Directory.GetFiles(Path.Combine(_deck.Folder, "media")).Length);
+        }
+
+        [Fact]
+        public async Task ImportMedia_UsesFilesInsideTheDeckWhereTheyAre()
+        {
+            string path = WriteMedia("logo.png");
+
+            Assert.Equal("media/logo.png", await _deck.Files.ImportMediaAsync(path));
+            Assert.Single(Directory.GetFiles(Path.Combine(_deck.Folder, "media")));
+        }
+
+        [Fact]
+        public async Task RemoveUnusedFiles_DeletesOnlyWhatTheDeckStoppedUsing()
+        {
+            WriteMedia("old.png");
+            WriteMedia("kept.png");
+            WriteMedia("in text.png");
+            WriteMedia("in old text.png");
+            WriteMedia("never used.png");
+            _deck.Files.WriteMarkdown("markdown/kept.md", "![](media/in%20text.png)");
+            _deck.Files.WriteMarkdown("markdown/old.md", "![](media/in%20old%20text.png)");
+            Deck deck = SaveAndLoad(new ImageSection { File = "media/old.png" }, new VideoSection { File = "media/kept.png" }, new MarkdownSection { File = "markdown/kept.md" }, new MarkdownSection { File = "markdown/old.md" });
+
+            deck.Screens.RemoveAll(s => s.Root is FileSection file && file.File.Contains("old"));
+            await _deck.Files.RemoveUnusedFilesAsync(deck);
+
+            string[] remaining = Directory.GetFiles(_deck.Folder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(_deck.Folder, f)).Order(StringComparer.Ordinal).ToArray();
+            Assert.Equal(new[] { "deck.json", @"markdown\kept.md", @"media\in text.png", @"media\kept.png", @"media\never used.png" }, remaining);
+        }
+
+        [Fact]
+        public async Task RemoveUnusedFiles_DeletesNothingWhenMarkdownCannotBeRead()
+        {
+            string image = WriteMedia("old.png");
+            _deck.Files.WriteMarkdown("markdown/a.md", "Hello");
+            Deck deck = SaveAndLoad(new ImageSection { File = "media/old.png" }, new MarkdownSection { File = "markdown/a.md" });
+            deck.Screens.RemoveAt(0);
+
+            using (File.Open(GetPath("markdown/a.md"), FileMode.Open, FileAccess.Read, FileShare.None))
+            {
+                await _deck.Files.RemoveUnusedFilesAsync(deck);
+            }
+
+            Assert.True(File.Exists(image));
+        }
+
+        [Fact]
+        public async Task RemoveUnusedFiles_WaitsForAFileThatIsStillOpen()
+        {
+            string video = WriteMedia("demo.mp4");
+            Deck deck = SaveAndLoad(new VideoSection { File = "media/demo.mp4" });
+            deck.Screens.Clear();
+
+            Task removal;
+            using (File.OpenRead(video))
+            {
+                removal = _deck.Files.RemoveUnusedFilesAsync(deck);
+                await Task.Delay(100);
+                Assert.True(File.Exists(video));
+            }
+            await removal;
+
+            Assert.False(File.Exists(video));
+        }
+
+        [Fact]
+        public async Task RemoveUnusedFiles_KeepsAFileChosenAgainWhileWaiting()
+        {
+            string source = CreateFile("demo.mp4", "video");
+            string file = await _deck.Files.ImportMediaAsync(source);
+
+            Task removal;
+            using (File.OpenRead(GetPath(file)))
+            {
+                removal = _deck.Files.RemoveUnusedFilesAsync(new Deck());
+                await Task.Delay(100);
+                Assert.Equal(file, await _deck.Files.ImportMediaAsync(source));
+            }
+            await removal;
+
+            Assert.True(File.Exists(GetPath(file)));
+        }
+
+        [Fact]
+        public async Task RemoveUnusedFiles_KeepsAFilePutInTheFolderByHand()
+        {
+            string path = WriteMedia("logo.png");
+            await _deck.Files.ImportMediaAsync(path);
+
+            await _deck.Files.RemoveUnusedFilesAsync(new Deck());
+
+            Assert.True(File.Exists(path));
+        }
+
+        private string CreateFile(string name, string text)
+        {
+            string path = Path.Combine(Directory.CreateDirectory(Path.Combine(_sourceFolder, Guid.NewGuid().ToString("N"))).FullName, name);
+            File.WriteAllText(path, text);
+            return path;
+        }
+
+        private string WriteMedia(string name)
+        {
+            string path = GetPath($"media/{name}");
+            Directory.CreateDirectory(Path.Combine(_deck.Folder, "media"));
+            File.WriteAllText(path, name);
+            return path;
+        }
+
+        private string GetPath(string file)
+        {
+            return Path.Combine(_deck.Folder, file.Replace('/', Path.DirectorySeparatorChar));
+        }
+
+        private Deck SaveAndLoad(params Section[] sections)
+        {
+            _deck.Store.Deck.Screens = sections.Select((s, i) => new Screen { Id = $"screen{i}", Root = s }).ToList();
+            _deck.Files.Save(_deck.Store.Deck);
+            return _deck.Files.Load();
         }
 
         private void AssertIsComplete(Section section, Deck deck)
@@ -131,11 +263,6 @@ namespace DemoDeck.Tests.Services
             {
                 Assert.Contains(deck.Screens, s => s.Id == tile.TapScreenId);
             }
-        }
-
-        private static IEnumerable<Section> GetSections(Section section)
-        {
-            return section is SplitSection split ? GetSections(split.First).Concat(GetSections(split.Second)) : new Section[] { section };
         }
     }
 }

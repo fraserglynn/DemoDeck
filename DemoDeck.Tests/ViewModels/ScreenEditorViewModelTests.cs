@@ -23,9 +23,9 @@ namespace DemoDeck.Tests.ViewModels
 
             web.SplitLeftRight.Execute(null);
 
-            SplitSectionViewModel split = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            SplitSectionViewModel split = Assert.IsType<SplitSectionViewModel>(editor.Layout.Root);
             Assert.Same(web, split.First);
-            Assert.Same(split.Second, editor.SelectedSection);
+            Assert.Same(split.Second, editor.Layout.SelectedSection);
             Assert.False(web.IsSelected);
         }
 
@@ -41,7 +41,7 @@ namespace DemoDeck.Tests.ViewModels
             second.Remove.Execute(null);
             GetSelected(editor).Remove.Execute(null);
 
-            Assert.Same(web, editor.Root);
+            Assert.Same(web, editor.Layout.Root);
             Assert.Null(web.Parent);
         }
 
@@ -52,8 +52,8 @@ namespace DemoDeck.Tests.ViewModels
 
             GetSelected(editor).Remove.Execute(null);
 
-            Assert.Equal(SectionType.Empty, editor.SelectedType);
-            Assert.IsType<EmptySection>(editor.Root.ToModel());
+            Assert.Equal(SectionType.Empty, editor.Layout.SelectedType);
+            Assert.IsType<EmptySection>(editor.Layout.Root.ToModel());
         }
 
         [Fact]
@@ -63,18 +63,18 @@ namespace DemoDeck.Tests.ViewModels
             ContentSectionViewModel web = GetSelected(editor);
             web.SplitLeftRight.Execute(null);
             GetSelected(editor).SplitTopBottom.Execute(null);
-            SplitSectionViewModel outer = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            SplitSectionViewModel outer = Assert.IsType<SplitSectionViewModel>(editor.Layout.Root);
             SplitSectionViewModel inner = Assert.IsType<SplitSectionViewModel>(outer.Second);
             outer.Resize(0.2);
             inner.Resize(0.7);
 
-            editor.ResetLayout.Execute(null);
+            editor.Layout.ResetSizes.Execute(null);
             Assert.Equal(0.5, outer.Ratio);
             Assert.Equal(0.5, inner.Ratio);
             Assert.Same(web, outer.First);
 
             editor.Undo.Execute(null);
-            SplitSectionViewModel restored = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            SplitSectionViewModel restored = Assert.IsType<SplitSectionViewModel>(editor.Layout.Root);
             Assert.Equal(0.2, restored.Ratio);
             Assert.Equal(0.7, Assert.IsType<SplitSectionViewModel>(restored.Second).Ratio);
         }
@@ -87,9 +87,9 @@ namespace DemoDeck.Tests.ViewModels
             GetSelected(editor).SplitLeftRight.Execute(null);
             GetSelected(editor).SplitLeftRight.Execute(null);
 
-            editor.ResetLayout.Execute(null);
+            editor.Layout.ResetSizes.Execute(null);
 
-            SplitSectionViewModel first = Assert.IsType<SplitSectionViewModel>(editor.Root);
+            SplitSectionViewModel first = Assert.IsType<SplitSectionViewModel>(editor.Layout.Root);
             SplitSectionViewModel second = Assert.IsType<SplitSectionViewModel>(first.Second);
             SplitSectionViewModel third = Assert.IsType<SplitSectionViewModel>(second.Second);
             Assert.Equal(0.25, first.Ratio);
@@ -101,7 +101,7 @@ namespace DemoDeck.Tests.ViewModels
         public void Undo_RestoresUnsavedMarkdown()
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            editor.SelectedType = SectionType.Markdown;
+            editor.Layout.SelectedType = SectionType.Markdown;
             GetMarkdown(editor).Text = "Hello";
             GetSelected(editor).SplitLeftRight.Execute(null);
 
@@ -120,7 +120,7 @@ namespace DemoDeck.Tests.ViewModels
         {
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
             editor.Title = "Welcome";
-            editor.SelectedType = SectionType.Markdown;
+            editor.Layout.SelectedType = SectionType.Markdown;
             GetMarkdown(editor).Text = "Hello";
 
             editor.Save.Execute(null);
@@ -138,7 +138,7 @@ namespace DemoDeck.Tests.ViewModels
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
             bool isClosed = false;
             editor.Closed += (_, _) => isClosed = true;
-            editor.SelectedType = SectionType.Web;
+            editor.Layout.SelectedType = SectionType.Web;
 
             _deck.Dialogs.ConfirmAnswer = false;
             editor.Cancel.Execute(null);
@@ -157,7 +157,7 @@ namespace DemoDeck.Tests.ViewModels
             Directory.CreateDirectory(Path.GetDirectoryName(_deck.Folder) ?? string.Empty);
             File.WriteAllText(_deck.Folder, "a file where the folder should be");
             ScreenEditorViewModel editor = _deck.CreateEditor("home");
-            editor.SelectedType = SectionType.Web;
+            editor.Layout.SelectedType = SectionType.Web;
 
             editor.Save.Execute(null);
 
@@ -178,8 +178,8 @@ namespace DemoDeck.Tests.ViewModels
 
         private static ContentSectionViewModel GetSelected(ScreenEditorViewModel editor)
         {
-            Assert.NotNull(editor.SelectedSection);
-            return editor.SelectedSection;
+            Assert.NotNull(editor.Layout.SelectedSection);
+            return editor.Layout.SelectedSection;
         }
 
         private static MarkdownContentViewModel GetMarkdown(ScreenEditorViewModel editor)

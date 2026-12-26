@@ -20,10 +20,10 @@ namespace DemoDeck.Tests.ViewModels
             settings.AddScreen.Execute(null);
             settings.Screens[1].MakeHome.Execute(null);
             settings.Screens[0].Delete.Execute(null);
-            settings.Accent.Value = "#622650";
-            settings.HomeButtonPosition = HomeButtonPosition.TopRight;
-            settings.SectionGap = 0;
-            settings.SectionCornerRadius = 30;
+            settings.Theme.Accent.Value = "#622650";
+            settings.Theme.HomeButtonPosition = HomeButtonPosition.TopRight;
+            settings.Theme.SectionGap = 0;
+            settings.Theme.SectionCornerRadius = 30;
 
             settings.Save.Execute(null);
 
@@ -41,7 +41,7 @@ namespace DemoDeck.Tests.ViewModels
         public void Save_RejectsInvalidColours()
         {
             SettingsViewModel settings = CreateSettings();
-            settings.Accent.Value = "purple-ish";
+            settings.Theme.Accent.Value = "purple-ish";
 
             settings.Save.Execute(null);
 
@@ -73,7 +73,7 @@ namespace DemoDeck.Tests.ViewModels
 
         private SettingsViewModel CreateSettings()
         {
-            return new SettingsViewModel(_deck.Store, _deck.Files, _deck.Dialogs, _deck.Updates);
+            return new SettingsViewModel(_deck.Store, _deck.Saver, _deck.Dialogs, _deck.Updates);
         }
     }
 }

@@ -12,12 +12,12 @@ namespace DemoDeck.Services
         /// <summary>
         /// Creates a section and everything inside it.
         /// </summary>
-        SectionViewModel Create(Section section, ScreenEditorViewModel? editor);
+        SectionViewModel Create(Section section, ScreenLayoutViewModel? layout);
 
         /// <summary>
         /// Creates a section and everything inside it, using any unsaved Markdown in place of the saved files.
         /// </summary>
-        SectionViewModel Create(Section section, ScreenEditorViewModel? editor, IReadOnlyDictionary<string, string> unsavedMarkdown);
+        SectionViewModel Create(Section section, ScreenLayoutViewModel? layout, IReadOnlyDictionary<string, string> unsavedMarkdown);
 
         /// <summary>
         /// Creates new content of a given type.
