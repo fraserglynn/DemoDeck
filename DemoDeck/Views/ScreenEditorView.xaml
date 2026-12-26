@@ -21,6 +21,7 @@
                 <Button Content="{x:Static resources:Strings.NewScreen}" Command="{Binding AddScreen}" Margin="8 0 0 0" />
                 <TextBlock Text="{x:Static resources:Strings.ScreenTitle}" Foreground="White" FontSize="16" VerticalAlignment="Center" Margin="32 0 12 0" />
                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{x:Static resources:Strings.ScreenTitle}" Width="200" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource CloseButton}" Command="{Binding DataContext.Exit, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="{x:Static resources:Strings.Exit}" AutomationProperties.Name="{x:Static resources:Strings.Exit}" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Save}" Command="{Binding Save}" Style="{StaticResource PrimaryButton}" Margin="8 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Cancel}" Command="{Binding Cancel}" Margin="24 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Redo}" Command="{Binding Redo}" IsEnabled="{Binding CanRedo}" Margin="8 0 0 0" />

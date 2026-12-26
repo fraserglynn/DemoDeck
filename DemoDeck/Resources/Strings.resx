@@ -286,4 +286,7 @@ Choose No to discard them, or Cancel to stay here.</value>
 
 Choose No to discard them, or Cancel to stay here.</value>
   </data>
+  <data name="Exit" xml:space="preserve">
+    <value>Exit DemoDeck</value>
+  </data>
 </root>

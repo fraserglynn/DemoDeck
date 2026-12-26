@@ -16,6 +16,7 @@
         <Border Grid.ColumnSpan="2" Background="{StaticResource EditorToolbar}" Padding="12">
             <DockPanel LastChildFill="False">
                 <TextBlock Text="{x:Static resources:Strings.Settings}" Foreground="White" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource CloseButton}" Command="{Binding DataContext.Exit, RelativeSource={RelativeSource AncestorType=Window}}" ToolTip="{x:Static resources:Strings.Exit}" AutomationProperties.Name="{x:Static resources:Strings.Exit}" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Save}" Command="{Binding Save}" Style="{StaticResource PrimaryButton}" Margin="8 0 0 0" />
                 <Button DockPanel.Dock="Right" Content="{x:Static resources:Strings.Cancel}" Command="{Binding Cancel}" />
             </DockPanel>

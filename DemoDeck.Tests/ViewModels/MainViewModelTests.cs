@@ -68,6 +68,25 @@ namespace DemoDeck.Tests.ViewModels
         }
 
         [Fact]
+        public void Exiting_AsksAboutUnsavedChanges()
+        {
+            MainViewModel main = _deck.CreateMain();
+            int requests = 0;
+            main.CloseRequested += (_, _) => requests++;
+            ScreenEditorViewModel editor = OpenEditor(main);
+
+            main.Exit.Execute(null);
+            Assert.Equal(1, requests);
+            Assert.True(main.CanClose());
+            Assert.Equal(0, _deck.Dialogs.ConfirmCount);
+
+            editor.Title = "Changed";
+            _deck.Dialogs.ConfirmAnswer = false;
+            Assert.False(main.CanClose());
+            Assert.Equal(1, _deck.Dialogs.ConfirmCount);
+        }
+
+        [Fact]
         public void SavingAnEdit_RebuildsOnlyThatScreen()
         {
             MainViewModel main = _deck.CreateMain();

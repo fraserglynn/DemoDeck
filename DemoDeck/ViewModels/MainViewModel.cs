@@ -47,6 +47,7 @@ namespace DemoDeck.ViewModels
         public HomeButtonPosition HomeButtonPosition => _deckStore.Deck.Theme.HomeButtonPosition;
 
         public ICommand GoHome => new RelayCommand(_navigationService.GoHome);
+        public ICommand Exit => new RelayCommand(RequestClose);
 
         public MainViewModel(DeckStore deckStore, IDeckFileService deckFileService, IDialogService dialogService, IKioskService kioskService, INavigationService navigationService, ISectionViewModelFactory sectionFactory, IThemeService themeService)
         {
@@ -82,9 +83,14 @@ namespace DemoDeck.ViewModels
                     ToggleEditor();
                     break;
                 case KioskShortcut.Exit:
-                    CloseRequested?.Invoke(this, EventArgs.Empty);
+                    RequestClose();
                     break;
             }
+        }
+
+        private void RequestClose()
+        {
+            CloseRequested?.Invoke(this, EventArgs.Empty);
         }
 
         private void ToggleEditor()

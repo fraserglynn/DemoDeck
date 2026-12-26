@@ -467,5 +467,10 @@ namespace DemoDeck.Resources
         {
             get { return ResourceManager.GetString("SaveNewScreensBeforeLeaving", resourceCulture); }
         }
+
+        public static string Exit
+        {
+            get { return ResourceManager.GetString("Exit", resourceCulture); }
+        }
     }
 }
