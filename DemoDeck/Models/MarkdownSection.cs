@@ -1,7 +1,6 @@
 namespace DemoDeck.Models
 {
-    public class MarkdownSection : TileSection
+    public class MarkdownSection : FileSection
     {
-        public string File { get; set; } = string.Empty;
     }
 }

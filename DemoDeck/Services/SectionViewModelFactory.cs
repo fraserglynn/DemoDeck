@@ -23,20 +23,20 @@ namespace DemoDeck.Services
             _webEnvironmentService = webEnvironmentService;
         }
 
-        public SectionViewModel Create(Section section, ScreenEditorViewModel? editor)
+        public SectionViewModel Create(Section section, ScreenLayoutViewModel? layout)
         {
-            return Create(section, editor, _noMarkdown);
+            return Create(section, layout, _noMarkdown);
         }
 
-        public SectionViewModel Create(Section section, ScreenEditorViewModel? editor, IReadOnlyDictionary<string, string> unsavedMarkdown)
+        public SectionViewModel Create(Section section, ScreenLayoutViewModel? layout, IReadOnlyDictionary<string, string> unsavedMarkdown)
         {
             if (section is SplitSection split)
             {
-                SectionViewModel first = Create(split.First, editor, unsavedMarkdown);
-                SectionViewModel second = Create(split.Second, editor, unsavedMarkdown);
-                return new SplitSectionViewModel(split.Direction, split.Ratio, first, second, editor);
+                SectionViewModel first = Create(split.First, layout, unsavedMarkdown);
+                SectionViewModel second = Create(split.Second, layout, unsavedMarkdown);
+                return new SplitSectionViewModel(split.Direction, split.Ratio, first, second, layout);
             }
-            return new ContentSectionViewModel(section, CreateContent(section, unsavedMarkdown), _navigationService, editor);
+            return new ContentSectionViewModel(section, CreateContent(section, unsavedMarkdown), _navigationService, layout);
         }
 
         public SectionContentViewModel CreateContent(SectionType type)

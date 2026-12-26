@@ -1,6 +1,5 @@
 using DemoDeck.Helpers;
 using DemoDeck.Views.Converters;
-using Markdig;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using System.Windows;
@@ -26,7 +25,6 @@ namespace DemoDeck.Services
         private static readonly double[] _headingScales = { 2.2, 1.7, 1.4, 1.2, 1.1, 1.0 };
 
         private readonly IDeckFileService _deckFileService;
-        private readonly MarkdownPipeline _pipeline = new MarkdownPipelineBuilder().UsePipeTables().UseEmphasisExtras().UseAutoLinks().Build();
 
         public MarkdownRenderer(IDeckFileService deckFileService)
         {
@@ -44,7 +42,7 @@ namespace DemoDeck.Services
             document.SetResourceReference(FlowDocument.FontSizeProperty, ThemeKeys.TextSize);
             document.SetResourceReference(FlowDocument.ForegroundProperty, ThemeKeys.Text);
 
-            AddBlocks(document.Blocks, Markdown.Parse(markdown, _pipeline));
+            AddBlocks(document.Blocks, MarkdownHelper.Parse(markdown));
             return document;
         }
 
@@ -278,8 +276,7 @@ namespace DemoDeck.Services
 
         private WpfInline CreateImage(LinkInline link)
         {
-            string file = Uri.UnescapeDataString(link.Url ?? string.Empty);
-            ImageSource? source = ImageHelper.Load(_deckFileService.GetFullPath(file));
+            ImageSource? source = ImageHelper.Load(_deckFileService.GetFullPath(MarkdownHelper.GetFile(link)));
             if (source == null)
             {
                 return CreateSpan(link);

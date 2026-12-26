@@ -11,10 +11,10 @@ namespace DemoDeck.ViewModels.Sections
     public class ContentSectionViewModel : SectionViewModel
     {
         private readonly INavigationService _navigationService;
-        private readonly ScreenEditorViewModel? _editor;
+        private readonly ScreenLayoutViewModel? _layout;
         private SectionContentViewModel _content;
 
-        public bool IsEditing => _editor != null;
+        public bool IsEditing => _layout != null;
 
         public bool IsSelected
         {
@@ -32,7 +32,7 @@ namespace DemoDeck.ViewModels.Sections
                 _content.PropertyChanged += Content_PropertyChanged;
                 OnPropertyChanged(nameof(Content));
                 NotifyTileChanged();
-                _editor?.RecordChange();
+                _layout?.NotifyChanged();
             }
         }
 
@@ -107,15 +107,15 @@ namespace DemoDeck.ViewModels.Sections
         }
 
         public ICommand Tap => new RelayCommand(GoToScreen);
-        public ICommand Select => new RelayCommand(() => _editor?.Select(this));
-        public ICommand SplitLeftRight => new RelayCommand(() => _editor?.Split(this, SplitDirection.LeftRight));
-        public ICommand SplitTopBottom => new RelayCommand(() => _editor?.Split(this, SplitDirection.TopBottom));
-        public ICommand Remove => new RelayCommand(() => _editor?.Remove(this));
+        public ICommand Select => new RelayCommand(() => _layout?.Select(this));
+        public ICommand SplitLeftRight => new RelayCommand(() => _layout?.Split(this, SplitDirection.LeftRight));
+        public ICommand SplitTopBottom => new RelayCommand(() => _layout?.Split(this, SplitDirection.TopBottom));
+        public ICommand Remove => new RelayCommand(() => _layout?.Remove(this));
 
-        public ContentSectionViewModel(Section section, SectionContentViewModel content, INavigationService navigationService, ScreenEditorViewModel? editor)
+        public ContentSectionViewModel(Section section, SectionContentViewModel content, INavigationService navigationService, ScreenLayoutViewModel? layout)
         {
             _navigationService = navigationService;
-            _editor = editor;
+            _layout = layout;
             _content = content;
             _content.PropertyChanged += Content_PropertyChanged;
 
@@ -158,7 +158,7 @@ namespace DemoDeck.ViewModels.Sections
             Set(value, propertyName);
             NotifyTileChanged();
             // Typing joins into one undo step, but each choice of screen is its own.
-            _editor?.RecordChange(propertyName == nameof(TapScreenId) ? null : $"{GetHashCode()}.{propertyName}");
+            _layout?.NotifyChanged(propertyName == nameof(TapScreenId) ? null : $"{GetHashCode()}.{propertyName}");
         }
 
         private void NotifyTileChanged()
@@ -176,7 +176,7 @@ namespace DemoDeck.ViewModels.Sections
 
         private void Content_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
-            _editor?.RecordChange($"{Content.GetHashCode()}.{e.PropertyName}");
+            _layout?.NotifyChanged($"{Content.GetHashCode()}.{e.PropertyName}");
         }
     }
 }

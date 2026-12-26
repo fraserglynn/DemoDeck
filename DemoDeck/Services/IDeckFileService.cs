@@ -28,9 +28,14 @@ namespace DemoDeck.Services
         void WriteMarkdown(string file, string text);
 
         /// <summary>
-        /// Copies a media file into the deck and returns its path relative to the deck folder.
+        /// Copies a media file into the deck, unless it's already there, and returns its path relative to the deck folder.
         /// </summary>
         Task<string> ImportMediaAsync(string sourcePath);
+
+        /// <summary>
+        /// Deletes media and Markdown that the deck has stopped using.
+        /// </summary>
+        Task RemoveUnusedFilesAsync(Deck deck);
 
         /// <summary>
         /// Gets the full path of a deck file, or null if it is outside the deck folder.

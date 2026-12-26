@@ -6,8 +6,7 @@ namespace DemoDeck.Helpers
     public static class UpdateInstallHelper
     {
         private const string InstallArgument = "--install-update";
-        private const int Attempts = 20;
-        private const int RetryDelay = 500;
+        private const int ExitTimeout = 10000;
 
         public static string GetDownloadPath(string exePath) => Path.ChangeExtension(exePath, ".update.zip");
         public static string GetUpdatePath(string exePath) => Path.ChangeExtension(exePath, ".update.exe");
@@ -37,10 +36,10 @@ namespace DemoDeck.Helpers
             string previousPath = GetPreviousPath(exePath);
 
             File.Copy(updatePath, stagedPath, true);
-            Retry(() => File.Move(exePath, previousPath, true));
+            RetryHelper.Run(() => File.Move(exePath, previousPath, true));
             try
             {
-                Retry(() => File.Move(stagedPath, exePath));
+                RetryHelper.Run(() => File.Move(stagedPath, exePath));
             }
             catch
             {
@@ -56,7 +55,7 @@ namespace DemoDeck.Helpers
             {
                 try
                 {
-                    Retry(() => File.Delete(path));
+                    RetryHelper.Run(() => File.Delete(path));
                 }
                 catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
                 {
@@ -71,29 +70,12 @@ namespace DemoDeck.Helpers
             {
                 using (Process process = Process.GetProcessById(processId))
                 {
-                    process.WaitForExit(Attempts * RetryDelay);
+                    process.WaitForExit(ExitTimeout);
                 }
             }
             catch (ArgumentException)
             {
                 // It has already closed.
-            }
-        }
-
-        // Virus scanners can hold on to an exe for a moment after it's written or closed.
-        private static void Retry(Action action)
-        {
-            for (int attempt = 1; ; attempt++)
-            {
-                try
-                {
-                    action();
-                    return;
-                }
-                catch (Exception exception) when (attempt < Attempts && (exception is IOException or UnauthorizedAccessException))
-                {
-                    Thread.Sleep(RetryDelay);
-                }
             }
         }
     }

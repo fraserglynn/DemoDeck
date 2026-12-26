@@ -7,8 +7,9 @@ namespace DemoDeck.ViewModels
     public class ScreenItemViewModel : BaseViewModel
     {
         private readonly SettingsViewModel _settings;
+        private readonly Screen _screen;
 
-        public Screen Screen { get; }
+        public string Id => _screen.Id;
 
         public string Title
         {
@@ -35,9 +36,16 @@ namespace DemoDeck.ViewModels
         public ScreenItemViewModel(Screen screen, bool isHome, SettingsViewModel settings)
         {
             _settings = settings;
-            Screen = screen;
+            _screen = screen;
             Title = screen.Title;
             IsHome = isHome;
+        }
+
+        public Screen ToModel()
+        {
+            Screen screen = JsonHelper.Clone(_screen);
+            screen.Title = ScreenHelper.TidyTitle(Title);
+            return screen;
         }
     }
 }

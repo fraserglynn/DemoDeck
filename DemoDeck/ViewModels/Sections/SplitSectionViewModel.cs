@@ -4,10 +4,10 @@ namespace DemoDeck.ViewModels.Sections
 {
     public class SplitSectionViewModel : SectionViewModel
     {
-        private readonly ScreenEditorViewModel? _editor;
+        private readonly ScreenLayoutViewModel? _layout;
 
         public SplitDirection Direction { get; }
-        public bool IsEditing => _editor != null;
+        public bool IsEditing => _layout != null;
 
         public double Ratio
         {
@@ -39,9 +39,9 @@ namespace DemoDeck.ViewModels.Sections
         }
         private SectionViewModel _second;
 
-        public SplitSectionViewModel(SplitDirection direction, double ratio, SectionViewModel first, SectionViewModel second, ScreenEditorViewModel? editor)
+        public SplitSectionViewModel(SplitDirection direction, double ratio, SectionViewModel first, SectionViewModel second, ScreenLayoutViewModel? layout)
         {
-            _editor = editor;
+            _layout = layout;
             _first = first;
             _second = second;
             _first.Parent = this;
@@ -53,7 +53,7 @@ namespace DemoDeck.ViewModels.Sections
         public void Resize(double ratio)
         {
             Ratio = ratio;
-            _editor?.RecordChange();
+            _layout?.NotifyChanged();
         }
 
         // A row of several sections is made of splits inside splits, so each side's share depends on how many it holds.

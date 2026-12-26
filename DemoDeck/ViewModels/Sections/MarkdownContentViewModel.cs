@@ -38,7 +38,7 @@ namespace DemoDeck.ViewModels.Sections
             _markdownRenderer = markdownRenderer;
             _deckFileService = deckFileService;
             _dialogService = dialogService;
-            File = section.File.Length > 0 ? section.File : $"markdown/{IdHelper.Create()}.md";
+            File = section.File.Length > 0 ? section.File : $"{DeckFolders.Markdown}/{IdHelper.Create()}.md";
             Text = text;
         }
 
